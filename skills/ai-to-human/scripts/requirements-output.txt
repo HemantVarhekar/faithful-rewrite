@@ -1,0 +1,5 @@
+# [files] extra: PDF in/out (v0.2) and image editing (v0.3). Core skill needs none of these.
+# After installing: python -m playwright install chromium
+pymupdf>=1.24
+playwright>=1.45
+pillow>=10.0

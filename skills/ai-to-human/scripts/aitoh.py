@@ -74,6 +74,39 @@ def cmd_verify(args) -> int:
     return 1 if verdict["verdict"] == "FAIL" else 0
 
 
+def cmd_pdf(args) -> int:
+    try:
+        from aitoh.adapters import pdf
+    except ImportError as e:  # pragma: no cover - depends on optional install
+        print(f"PDF support needs the [files] extra: {e}. Run: python aitoh.py doctor --files", file=sys.stderr)
+        return 3
+    if args.action == "extract":
+        try:
+            result = pdf.extract(args.input)
+        except ImportError as e:
+            print(f"PDF support needs pymupdf: {e}. Run: python aitoh.py doctor --files", file=sys.stderr)
+            return 3
+        if args.out:
+            Path(args.out).write_text(result["text"], encoding="utf-8")
+            result["text_file"] = args.out
+            result["text"] = result["text"][:500] + ("…" if len(result["text"]) > 500 else "")
+        if result["scanned_pages"]:
+            result["warning"] = (f"pages {result['scanned_pages']} look scanned (no text layer): OCR is needed "
+                                 "and may contain errors")
+        result["schema"] = SCHEMA_VERSION
+        _emit(result)
+        return 0
+    if not args.out:
+        print("pdf build needs --out", file=sys.stderr)
+        return 2
+    result = pdf.build(_read(args.input), args.out, lang=args.lang, title=args.title or "", engine=args.engine)
+    result["schema"] = SCHEMA_VERSION
+    _emit(result)
+    if result["status"] == "error":
+        return 3
+    return 1 if result["status"] == "fail" else 0
+
+
 def cmd_doctor(args) -> int:
     from aitoh.doctor import run
 
@@ -99,6 +132,15 @@ def main(argv=None) -> int:
     v.add_argument("--lang", default=None)
     v.add_argument("--deep", action="store_true", help="add semantic scoring (needs the [deep] extra)")
     v.set_defaults(fn=cmd_verify)
+
+    p = sub.add_parser("pdf", help="extract text from a PDF, or build + verify a new PDF from Markdown/text")
+    p.add_argument("action", choices=["extract", "build"])
+    p.add_argument("--in", dest="input", required=True, help="PDF (extract) or Markdown/text file (build)")
+    p.add_argument("--out", default=None, help="extract: write full text here · build: output PDF path")
+    p.add_argument("--lang", default=None)
+    p.add_argument("--title", default="")
+    p.add_argument("--engine", default="auto", choices=["auto", "chromium", "mupdf"])
+    p.set_defaults(fn=cmd_pdf)
 
     d = sub.add_parser("doctor", help="check optional dependencies and print fix commands")
     d.add_argument("--files", action="store_true", help="check PDF/image dependencies")

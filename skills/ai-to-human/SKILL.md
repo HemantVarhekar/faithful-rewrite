@@ -16,7 +16,9 @@ All commands run from this skill's directory with Python 3.9+ (`python`, `python
 ```
 python -I scripts/aitoh.py analyze --in <file|->      # type, language, tells, score, protected facts (JSON)
 python -I scripts/aitoh.py verify --original <f> --rewrite <f>   # meaning check (JSON); exit 1 = FAIL
-python -I scripts/aitoh.py doctor                     # environment check with fix commands
+python -I scripts/aitoh.py pdf extract --in <in.pdf> --out <text.md>   # PDF -> text (needs [files])
+python -I scripts/aitoh.py pdf build --in <rewrite.md> --out <new.pdf> # text -> verified PDF (needs [files])
+python -I scripts/aitoh.py doctor [--files]           # environment check with fix commands
 ```
 
 Put temporary files in the system temp directory (or your scratchpad), never in the user's project. For pasted text, `--in -` reads stdin.
@@ -68,4 +70,12 @@ Tier meanings: **A-draft** = curated rules for this language, not yet reviewed b
 
 - If asked to make text "undetectable" or to pass an AI detector for an assignment or similar, explain that this skill improves clarity and voice, not detector evasion; offer the normal rewrite.
 - Do not label a person's writing as AI-written. Findings are style patterns, not proof of authorship.
-- Video and audio are out of scope. For PDFs and images: extract the text, run the normal workflow, and return text (file output arrives in a later version).
+- Video and audio are out of scope.
+
+## PDF in, PDF out
+
+1. `pdf extract --in file.pdf --out <tmp>/source.md`. If `scanned_pages` is non-empty, tell the user those pages have no text layer (OCR needed, errors possible).
+2. Run the normal workflow on the extracted text. Keep headings and lists as Markdown (`#`, `-`, `1.`, `|` tables).
+3. `pdf build --in <tmp>/rewrite.md --out <user-chosen path or next to the original>/<name>.rewritten.pdf`. Never overwrite the original.
+4. The build re-extracts the new PDF and compares it with the rewrite. `status: pass` → hand it over. `fail` → the file is renamed `*.FAILED.pdf`; don't hand it over; report the mismatch. `pass-visual-only` → fallback engine: say copy/paste of complex-script text may be imperfect. Exit 3 / `error` → run `doctor --files` and give the user the fix command.
+5. The new PDF is a clean re-layout of the rewritten text (headings, lists, tables), not a pixel copy of the original design. Say so.
