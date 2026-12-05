@@ -1,0 +1,340 @@
+{
+ "generated_by": "python tools/eval.py --n 2000 --only prose,code,plans --calibrate",
+ "n_per_category": 2000,
+ "seconds": 97.6,
+ "results": [
+  {
+   "category": "prose_hc3_en",
+   "content_type": "prose",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 2000,
+   "n_human_calibration": 2000,
+   "n_human_eval": 2000,
+   "ai_flagged_tpr": 0.702,
+   "human_flagged_fpr": 0.0655,
+   "auc": 0.86159925,
+   "median_score_ai": 2.15,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "en.mined-strong",
+     1157
+    ],
+    [
+     "generic.sentence-uniformity",
+     477
+    ],
+    [
+     "en.filler-hedge",
+     438
+    ],
+    [
+     "en.summary-closer",
+     371
+    ],
+    [
+     "en.mined",
+     283
+    ],
+    [
+     "en.chatbot-artifact",
+     203
+    ],
+    [
+     "generic.triplet-lists",
+     83
+    ],
+    [
+     "generic.paragraph-uniformity",
+     31
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "en.filler-hedge",
+     132
+    ],
+    [
+     "en.mined-strong",
+     28
+    ],
+    [
+     "en.contrast-framing",
+     26
+    ],
+    [
+     "generic.sentence-uniformity",
+     25
+    ],
+    [
+     "en.excess-vocabulary",
+     24
+    ],
+    [
+     "en.mined",
+     20
+    ],
+    [
+     "en.summary-closer",
+     18
+    ],
+    [
+     "en.marketing-cta",
+     10
+    ]
+   ]
+  },
+  {
+   "category": "prose_hc3_zh",
+   "content_type": "prose",
+   "lang": "zh",
+   "threshold": 3.07,
+   "n_ai": 2000,
+   "n_human_calibration": 2000,
+   "n_human_eval": 2000,
+   "ai_flagged_tpr": 0.6435,
+   "human_flagged_fpr": 0.1085,
+   "auc": 0.802734875,
+   "median_score_ai": 6.32,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "zh.mined-strong",
+     1279
+    ],
+    [
+     "zh.mined",
+     894
+    ],
+    [
+     "generic.sentence-uniformity",
+     312
+    ],
+    [
+     "zh.stock-connector",
+     132
+    ],
+    [
+     "generic.connector-stacking",
+     46
+    ],
+    [
+     "zh.translationese",
+     17
+    ],
+    [
+     "zh.hollow-significance",
+     14
+    ],
+    [
+     "zh.contrast-framing",
+     12
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "zh.mined",
+     479
+    ],
+    [
+     "zh.mined-strong",
+     256
+    ],
+    [
+     "zh.contrast-framing",
+     73
+    ],
+    [
+     "generic.sentence-uniformity",
+     23
+    ],
+    [
+     "zh.translationese",
+     14
+    ],
+    [
+     "zh.hollow-significance",
+     14
+    ],
+    [
+     "generic.em-dash-density",
+     11
+    ],
+    [
+     "zh.stock-connector",
+     10
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_en",
+   "content_type": "prose",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 354,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.022598870056497175,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.triplet-lists",
+     8
+    ],
+    [
+     "en.filler-hedge",
+     8
+    ],
+    [
+     "en.excess-vocabulary",
+     5
+    ],
+    [
+     "generic.sentence-uniformity",
+     4
+    ],
+    [
+     "en.spelling-consistency",
+     1
+    ],
+    [
+     "generic.em-dash-density",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "code_generated_vs_stdlib",
+   "content_type": "code",
+   "lang": "und",
+   "threshold": 1.0,
+   "n_ai": 2000,
+   "n_human_calibration": 1742,
+   "n_human_eval": 1743,
+   "ai_flagged_tpr": 1.0,
+   "human_flagged_fpr": 0.04073436603557085,
+   "auc": 0.9997558806655192,
+   "median_score_ai": 19.57,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "code.boilerplate-docstring",
+     883
+    ],
+    [
+     "code.emoji-in-output",
+     878
+    ],
+    [
+     "code.hedging-comment",
+     852
+    ],
+    [
+     "code.swallowed-exception",
+     850
+    ],
+    [
+     "code.comment-ratio",
+     845
+    ],
+    [
+     "code.ai-attribution",
+     840
+    ],
+    [
+     "code.step-comments",
+     837
+    ],
+    [
+     "code.comment-restates-code",
+     786
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "code.comment-ratio",
+     78
+    ],
+    [
+     "code.comment-restates-code",
+     15
+    ],
+    [
+     "code.swallowed-exception",
+     5
+    ],
+    [
+     "code.generic-names",
+     2
+    ],
+    [
+     "code.boilerplate-docstring",
+     2
+    ],
+    [
+     "code.hedging-comment",
+     2
+    ]
+   ]
+  },
+  {
+   "category": "plans_generated",
+   "content_type": "plan",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 2000,
+   "n_human_calibration": 2000,
+   "n_human_eval": 2000,
+   "ai_flagged_tpr": 1.0,
+   "human_flagged_fpr": 0.0715,
+   "auc": 1.0,
+   "median_score_ai": 41.06,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "plan.generic-action",
+     2000
+    ],
+    [
+     "plan.generic-risk",
+     2000
+    ],
+    [
+     "plan.missing-dates",
+     2000
+    ],
+    [
+     "plan.missing-owner",
+     2000
+    ],
+    [
+     "plan.uniform-phases",
+     2000
+    ],
+    [
+     "plan.placeholder-metric",
+     1986
+    ],
+    [
+     "en.excess-vocabulary",
+     1655
+    ],
+    [
+     "generic.bold-lead-bullets",
+     1640
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "plan.sequential-only",
+     254
+    ]
+   ]
+  }
+ ]
+}

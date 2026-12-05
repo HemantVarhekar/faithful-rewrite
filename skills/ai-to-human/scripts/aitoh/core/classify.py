@@ -18,6 +18,10 @@ _CODE_LINE = re.compile(
     r"return\b|if\s*\(|if .*:$|for\s*\(|for .* in .*:$|while\s*[(:]|try\s*[:{]|except\b|catch\s*\(|"
     r"#include|package |using |fn |func |\}|\{$|@\w+|SELECT |INSERT |UPDATE |CREATE TABLE)"
     r"|[;{]\s*$|^\s*\w+(\.\w+)*\s*=\s*[^=]|\w+\(.*\)\s*;?\s*$", re.IGNORECASE)
+_SIGNATURE = re.compile(
+    r"^\s*(?:async\s+)?def\s+\w+\s*\(.*\)\s*(?:->.*)?:\s*$|^\s*class\s+\w+(?:\(.*\))?\s*:\s*$|"
+    r"^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\s*\(|^\s*(?:public|private|protected)\s+[\w<>\[\]]+\s+\w+\s*\(|"
+    r"^\s*fn\s+\w+\s*\(|^\s*func\s+\w+\s*\(|^#include\s*<", re.MULTILINE)
 _PLAN_WORDS = re.compile(
     r"\b(phase|milestone|timeline|roadmap|sprint|deliverable|owner|deadline|week \d|q[1-4]\b|kick-?off|"
     r"objective|okr|kpi|risk|dependency|backlog|rollout|go-live|launch plan|action items?|next steps|"
@@ -40,6 +44,10 @@ def classify_text(text: str, ext: Optional[str] = None) -> str:
         return "prose"
     code_hits = sum(1 for ln in lines if _CODE_LINE.search(ln))
     if len(lines) >= 3 and code_hits / len(lines) >= 0.5:
+        return "code"
+    # Strong signature (def/class/function header) + a fair share of code lines: docstrings and
+    # comments can make code look mostly like prose, but the signature settles it.
+    if _SIGNATURE.search(text) and len(lines) >= 2 and code_hits / len(lines) >= 0.25:
         return "code"
     slide_marks = sum(1 for ln in lines if _SLIDE_MARK.match(ln))
     if slide_marks >= 2:
