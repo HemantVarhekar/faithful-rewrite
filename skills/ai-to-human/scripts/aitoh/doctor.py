@@ -68,34 +68,6 @@ def _module(name: str) -> Callable[[], str]:
     return fn
 
 
-def _tesseract(langs: List[str]) -> Callable[[], str]:
-    def fn() -> str:
-        exe = shutil.which("tesseract")
-        if not exe:
-            for p in (r"C:\Program Files\Tesseract-OCR\tesseract.exe",):
-                if os.path.exists(p):
-                    exe = p
-        if not exe:
-            raise RuntimeError("tesseract binary not found")
-        import subprocess
-
-        out = subprocess.run([exe, "--list-langs"], capture_output=True, text=True, timeout=20).stdout
-        have = set(out.split())
-        missing = [code for code in langs if code not in have]
-        if missing:
-            raise RuntimeError(f"missing language packs: {', '.join(missing)}")
-        return f"{exe} ({len(have)} language packs)"
-    return fn
-
-
-def _raqm() -> str:
-    from PIL import features
-
-    if not features.check("raqm"):
-        raise RuntimeError("Pillow built without RAQM: Devanagari/Arabic text would render broken")
-    return "raqm available"
-
-
 def run(files: bool = False, deep: bool = False, langs: List[str] = ()) -> Dict[str, object]:
     checks: List[Check] = [
         _check("python>=3.9", _python, "Install Python 3.9 or newer"),
@@ -103,21 +75,13 @@ def run(files: bool = False, deep: bool = False, langs: List[str] = ()) -> Dict[
         _check("disk", _disk, ""),
     ]
     if files:
-        from aitoh.core.protect import lang_entry
-
-        tess = [lang_entry(x).get("tesseract") for x in langs] if langs else ["eng"]
-        tess = [t for t in tess if t]
-        win = sys.platform == "win32"
+        # EasyOCR downloads per-language recognition models on first use (no system packages needed).
         checks += [
-            _check("pymupdf", _module("fitz"), _pip("pymupdf")),
+            _check("pymupdf", _module("pymupdf"), _pip("pymupdf")),
             _check("pillow", _module("PIL"), _pip("pillow")),
-            _check("pillow-raqm", _raqm, "Windows: install the FriBiDi/HarfBuzz DLLs, or use Linux/macOS "
-                   "(brew install libraqm / apt install libraqm0)" if win else "apt install libraqm0 "
-                   "(Linux) or brew install libraqm (macOS), then reinstall pillow"),
             _check("opencv", _module("cv2"), _pip("opencv-python-headless")),
-            _check("pytesseract", _module("pytesseract"), _pip("pytesseract")),
-            _check("tesseract", _tesseract(tess), "winget install UB-Mannheim.TesseractOCR" if win else
-                   "apt install tesseract-ocr (Linux) / brew install tesseract (macOS); add language packs"),
+            _check("easyocr (image text)", _module("easyocr"),
+                   _pip("torch --index-url https://download.pytorch.org/whl/cpu") + " && " + _pip("easyocr")),
             _check("pdf-engine (playwright)", _module("playwright"),
                    _pip("playwright") + " && python -m playwright install chromium"),
         ]

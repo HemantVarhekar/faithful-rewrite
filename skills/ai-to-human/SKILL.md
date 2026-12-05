@@ -18,6 +18,8 @@ python -I scripts/aitoh.py analyze --in <file|->      # type, language, tells, s
 python -I scripts/aitoh.py verify --original <f> --rewrite <f>   # meaning check (JSON); exit 1 = FAIL
 python -I scripts/aitoh.py pdf extract --in <in.pdf> --out <text.md>   # PDF -> text (needs [files])
 python -I scripts/aitoh.py pdf build --in <rewrite.md> --out <new.pdf> # text -> verified PDF (needs [files])
+python -I scripts/aitoh.py image extract --in <img> --lang <xx> --out <ocr.json>  # text lines + boxes
+python -I scripts/aitoh.py image build --in <img> --lang <xx> --regions <ocr.json> --edits <edits.json> --out <new.png>
 python -I scripts/aitoh.py doctor [--files]           # environment check with fix commands
 ```
 
@@ -79,3 +81,16 @@ Tier meanings: **A-draft** = curated rules for this language, not yet reviewed b
 3. `pdf build --in <tmp>/rewrite.md --out <user-chosen path or next to the original>/<name>.rewritten.pdf`. Never overwrite the original.
 4. The build re-extracts the new PDF and compares it with the rewrite. `status: pass` → hand it over. `fail` → the file is renamed `*.FAILED.pdf`; don't hand it over; report the mismatch. `pass-visual-only` → fallback engine: say copy/paste of complex-script text may be imperfect. Exit 3 / `error` → run `doctor --files` and give the user the fix command.
 5. The new PDF is a clean re-layout of the rewritten text (headings, lists, tables), not a pixel copy of the original design. Say so.
+
+## Image in, image out (slides, screenshots, posters)
+
+1. Look at the image yourself first. Then `image extract --in img.png --lang <xx> --out <tmp>/ocr.json`. It returns `lines` (each with `ids`, `text`, `box`).
+2. **OCR misreads text, especially numbers** (2,500 → 250). Correct each line's text from your own reading of the image before rewriting. Lines in `low_confidence` need extra care.
+3. Rewrite the lines with the normal workflow (analyze → rewrite → verify on the corrected text). Keep each rewrite about as long as the original; it is drawn in the original box.
+4. Write `<tmp>/edits.json` as `[{"ids": [2, 3], "text": "new line"}, …]` (one entry per line you change; unchanged lines can be left out).
+5. `image build --in img.png --lang <xx> --regions <tmp>/ocr.json --edits <tmp>/edits.json --out <name>.rewritten.png`. Never overwrite the original.
+6. **Look at the `preview` (before/after) image yourself** before handing over. `status`:
+   - `pass`: the new text was re-read by OCR.
+   - `check-numbers`: text re-read fine but some numbers weren't (usually OCR limits). Confirm them visually.
+   - `fail`: renamed `*.FAILED.png`. Don't hand it over; report why.
+7. Works well on flat or simple backgrounds (slides, screenshots, posters). For stylized logos, handwriting, curved or photographed text, return the rewritten text only and say why.

@@ -107,6 +107,35 @@ def cmd_pdf(args) -> int:
     return 1 if result["status"] == "fail" else 0
 
 
+def cmd_image(args) -> int:
+    try:
+        from aitoh.adapters import image
+    except ImportError as e:  # pragma: no cover - optional install
+        print(f"image support needs the [files] extra: {e}. Run: python aitoh.py doctor --files", file=sys.stderr)
+        return 3
+    lang = args.lang or "en"
+    try:
+        if args.action == "extract":
+            result = image.extract(args.input, lang)
+            if args.out:
+                Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+                result["saved"] = args.out
+        else:
+            if not (args.edits and args.out):
+                print("image build needs --edits and --out", file=sys.stderr)
+                return 2
+            regions = None
+            if args.regions:
+                regions = json.loads(Path(args.regions).read_text(encoding="utf-8"))["regions"]
+            result = image.build(args.input, image.load_edits(args.edits), args.out, lang, regions=regions)
+    except ImportError as e:
+        print(f"image support needs: {e}. Run: python aitoh.py doctor --files", file=sys.stderr)
+        return 3
+    result["schema"] = SCHEMA_VERSION
+    _emit(result)
+    return 1 if result.get("status") == "fail" else 0
+
+
 def cmd_doctor(args) -> int:
     from aitoh.doctor import run
 
@@ -141,6 +170,15 @@ def main(argv=None) -> int:
     p.add_argument("--title", default="")
     p.add_argument("--engine", default="auto", choices=["auto", "chromium", "mupdf"])
     p.set_defaults(fn=cmd_pdf)
+
+    m = sub.add_parser("image", help="OCR an image, or replace its text with rewritten text and verify")
+    m.add_argument("action", choices=["extract", "build"])
+    m.add_argument("--in", dest="input", required=True, help="image file (png/jpg/webp)")
+    m.add_argument("--lang", default="en", help="en, es, fr, pt, hi, mr, zh, ja")
+    m.add_argument("--out", default=None, help="extract: save OCR JSON here · build: output image path")
+    m.add_argument("--edits", default=None, help='build: JSON [{"ids": [..], "text": "..."}] (ids from extract)')
+    m.add_argument("--regions", default=None, help="build: OCR JSON saved by extract (skips a second OCR pass)")
+    m.set_defaults(fn=cmd_image)
 
     d = sub.add_parser("doctor", help="check optional dependencies and print fix commands")
     d.add_argument("--files", action="store_true", help="check PDF/image dependencies")

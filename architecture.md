@@ -357,3 +357,6 @@ evals/                                # skill-creator evals + fixtures
 | D5 | Aho-Corasick for lexicon rules | One regex per phrase | — |
 | D6 | WeasyPrint primary, Chromium fallback | reportlab (no complex-script shaping) | — |
 | D7 | No daemon; batch work per call | A persistent model server for `--deep` | `--deep` becomes a default rather than opt-in |
+| D8 | **PDF engine: headless Chromium (Playwright)**, PyMuPDF Story as fallback | WeasyPrint (GTK pain on Windows); MuPDF Story only | Measured 2026-12-05: MuPDF draws Devanagari correctly but its text layer garbles clusters (परीक्षण → "परीƗण"), breaking copy/paste and verification. Chromium: ≥ 99.65 % re-extract similarity in all 8 languages |
+| D9 | **OCR: EasyOCR** (pip-only, CPU) | Tesseract (needs a system install; the Windows installer needs admin/UAC) | If Tesseract is present, add it as a second adapter behind the same port |
+| D10 | **Text drawing on images: Chromium overlay**, not Pillow | Pillow + RAQM | Pillow's Windows wheels ship without RAQM, so Devanagari breaks (क्ष → क्‌ष, misplaced ि). Font size and weight are recovered by rendering the original OCR text into the box |
