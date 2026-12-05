@@ -1,0 +1,43 @@
+{
+ "platform": "Windows 11",
+ "python": "3.13.3",
+ "cpus": 4,
+ "results": {
+  "analyze_short_en": {
+   "seconds": 0.298,
+   "peak_mb": 19.9
+  },
+  "analyze_short_hi": {
+   "seconds": 0.25,
+   "peak_mb": 19.1
+  },
+  "analyze_10_pages": {
+   "seconds": 0.354,
+   "peak_mb": 21.5
+  },
+  "verify_short": {
+   "seconds": 0.175,
+   "peak_mb": 17.9
+  },
+  "verify_10_pages": {
+   "seconds": 0.29,
+   "peak_mb": 18.2
+  },
+  "pdf_build_hi": {
+   "seconds": 1.564,
+   "peak_mb": 61.3
+  },
+  "pdf_extract": {
+   "seconds": 0.342,
+   "peak_mb": 44.9
+  },
+  "image_extract_en (OCR, models cached)": {
+   "seconds": 15.613,
+   "peak_mb": 903.6
+  },
+  "image_build_en (erase+draw+re-OCR)": {
+   "seconds": 18.997,
+   "peak_mb": 928.5
+  }
+ }
+}

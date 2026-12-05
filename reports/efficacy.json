@@ -1,0 +1,1117 @@
+{
+ "generated_by": "python tools/eval.py --n 10000",
+ "n_per_category": 10000,
+ "seconds": 533.6,
+ "results": [
+  {
+   "category": "script_detection",
+   "n": 10000,
+   "accuracy": 1.0,
+   "by_group": {
+    "all": {
+     "n": 10000,
+     "accuracy": 1.0
+    }
+   },
+   "examples_failed": []
+  },
+  {
+   "category": "digit_normalisation",
+   "n": 10000,
+   "accuracy": 1.0,
+   "by_group": {
+    "0x1040": {
+     "n": 334,
+     "accuracy": 1.0
+    },
+    "0x17e0": {
+     "n": 293,
+     "accuracy": 1.0
+    },
+    "0x1810": {
+     "n": 303,
+     "accuracy": 1.0
+    },
+    "0x1946": {
+     "n": 342,
+     "accuracy": 1.0
+    },
+    "0x19d0": {
+     "n": 304,
+     "accuracy": 1.0
+    },
+    "0x1b50": {
+     "n": 309,
+     "accuracy": 1.0
+    },
+    "0x1bb0": {
+     "n": 325,
+     "accuracy": 1.0
+    },
+    "0x1c40": {
+     "n": 326,
+     "accuracy": 1.0
+    },
+    "0x1c50": {
+     "n": 324,
+     "accuracy": 1.0
+    },
+    "0x660": {
+     "n": 314,
+     "accuracy": 1.0
+    },
+    "0x6f0": {
+     "n": 303,
+     "accuracy": 1.0
+    },
+    "0x7c0": {
+     "n": 343,
+     "accuracy": 1.0
+    },
+    "0x966": {
+     "n": 342,
+     "accuracy": 1.0
+    },
+    "0x9e6": {
+     "n": 305,
+     "accuracy": 1.0
+    },
+    "0xa66": {
+     "n": 326,
+     "accuracy": 1.0
+    },
+    "0xa8d0": {
+     "n": 335,
+     "accuracy": 1.0
+    },
+    "0xa900": {
+     "n": 321,
+     "accuracy": 1.0
+    },
+    "0xa9d0": {
+     "n": 347,
+     "accuracy": 1.0
+    },
+    "0xaa50": {
+     "n": 320,
+     "accuracy": 1.0
+    },
+    "0xabf0": {
+     "n": 346,
+     "accuracy": 1.0
+    },
+    "0xae6": {
+     "n": 329,
+     "accuracy": 1.0
+    },
+    "0xb66": {
+     "n": 335,
+     "accuracy": 1.0
+    },
+    "0xbe6": {
+     "n": 342,
+     "accuracy": 1.0
+    },
+    "0xc66": {
+     "n": 330,
+     "accuracy": 1.0
+    },
+    "0xce6": {
+     "n": 323,
+     "accuracy": 1.0
+    },
+    "0xd66": {
+     "n": 323,
+     "accuracy": 1.0
+    },
+    "0xde6": {
+     "n": 315,
+     "accuracy": 1.0
+    },
+    "0xe50": {
+     "n": 318,
+     "accuracy": 1.0
+    },
+    "0xed0": {
+     "n": 310,
+     "accuracy": 1.0
+    },
+    "0xf20": {
+     "n": 303,
+     "accuracy": 1.0
+    },
+    "0xff10": {
+     "n": 310,
+     "accuracy": 1.0
+    }
+   },
+   "examples_failed": []
+  },
+  {
+   "category": "cjk_numerals",
+   "n": 10000,
+   "accuracy": 1.0,
+   "by_group": {
+    "all": {
+     "n": 10000,
+     "accuracy": 1.0
+    }
+   },
+   "examples_failed": []
+  },
+  {
+   "category": "sentence_splitting",
+   "n": 10000,
+   "accuracy": 0.9924,
+   "by_group": {
+    "en": {
+     "n": 1251,
+     "accuracy": 1.0
+    },
+    "es": {
+     "n": 1251,
+     "accuracy": 0.9976019184652278
+    },
+    "fr": {
+     "n": 1251,
+     "accuracy": 0.9992006394884093
+    },
+    "hi": {
+     "n": 1251,
+     "accuracy": 1.0
+    },
+    "ja": {
+     "n": 1243,
+     "accuracy": 0.999195494770716
+    },
+    "mr": {
+     "n": 1251,
+     "accuracy": 1.0
+    },
+    "pt": {
+     "n": 1251,
+     "accuracy": 1.0
+    },
+    "zh": {
+     "n": 1251,
+     "accuracy": 0.9432454036770583
+    }
+   },
+   "examples_failed": [
+    {
+     "lang": "es",
+     "text": "El equipo A perdió el partido contra el equipo B. Se te da bien la improvisación. Siempre cometes errores.",
+     "expected": "3"
+    },
+    {
+     "lang": "es",
+     "text": "La imagen me recuerda mis días de estudiante. Vi a una mosca en el techo. No respondas las preguntas con una X. No seas tan blando que te expriman, ni tan duro ",
+     "expected": "5"
+    },
+    {
+     "lang": "es",
+     "text": "Debemos extraer tu orina por un catéter. ¿Viene usted también? No conozco a nadie que responda a esa descripción. No respondas las preguntas con una X. ¡Me dijo",
+     "expected": "7"
+    },
+    {
+     "lang": "fr",
+     "text": "J'ai besoin de stylos, de cahiers, etc. Peut-être devrions-nous discuter de ceci plus tard. Un être peut-il créer les cinquante milliards de galaxies, chacune d",
+     "expected": "5"
+    },
+    {
+     "lang": "zh",
+     "text": "他參加攝影社。只會說好聽話的朋友,是你最可怕的敵人.他把他的行李留在車站。你覺得我能幫忙嗎？哥伦布相信地球是圆的。",
+     "expected": "5"
+    }
+   ]
+  },
+  {
+   "category": "language_id",
+   "n": 10000,
+   "accuracy": 0.9827,
+   "by_group": {
+    "en": {
+     "n": 1251,
+     "accuracy": 0.9864108713029577
+    },
+    "es": {
+     "n": 1251,
+     "accuracy": 0.9856115107913669
+    },
+    "fr": {
+     "n": 1251,
+     "accuracy": 0.9600319744204636
+    },
+    "hi": {
+     "n": 1251,
+     "accuracy": 0.9944044764188649
+    },
+    "ja": {
+     "n": 1243,
+     "accuracy": 1.0
+    },
+    "mr": {
+     "n": 1251,
+     "accuracy": 0.9544364508393285
+    },
+    "pt": {
+     "n": 1251,
+     "accuracy": 0.9856115107913669
+    },
+    "zh": {
+     "n": 1251,
+     "accuracy": 0.9952038369304557
+    }
+   },
+   "examples_failed": [
+    {
+     "lang": "en",
+     "text": "I knew Tom was a better cook than Mary. Tom acts like a child. Sami flirted a lot with female customers.",
+     "expected": "en"
+    },
+    {
+     "lang": "en",
+     "text": "He held a parent-teacher conference after school. I should've let Tom do that first.",
+     "expected": "en"
+    },
+    {
+     "lang": "en",
+     "text": "I can't make any more mistakes. Algeria isn't having its best moment.",
+     "expected": "en"
+    },
+    {
+     "lang": "en",
+     "text": "Tom has gotten married. He didn't understand them.",
+     "expected": "en"
+    },
+    {
+     "lang": "en",
+     "text": "It's still here. Who's been eating my peanuts?",
+     "expected": "en"
+    }
+   ]
+  },
+  {
+   "category": "en_us_vs_gb",
+   "n": 10000,
+   "accuracy": 0.9948,
+   "by_group": {
+    "all": {
+     "n": 10000,
+     "accuracy": 0.9948
+    }
+   },
+   "examples_failed": [
+    {
+     "text": "I asked him about the analyse after lunch. This is a picture Vladimir colored when he was just five.",
+     "expected": "en-GB"
+    },
+    {
+     "text": "The neighbor was mentioned twice in the meeting. An old gentleman with gold spectacles and grey hair came into the room, and said, in a slight French accent, 'H",
+     "expected": "en-US"
+    },
+    {
+     "text": "I asked him about the grey after lunch. Layla's maid of honor is supposed to be by her side. Who ate all the pizza?",
+     "expected": "en-GB"
+    },
+    {
+     "text": "His eccentric behaviour makes everyone a bit uncomfortable. Leonid had a troubled son. I asked him about the honor after lunch.",
+     "expected": "en-US"
+    },
+    {
+     "text": "I asked him about the defence after lunch. Sami's mom picked him up. Ziri bragged about his success.",
+     "expected": "en-GB"
+    }
+   ]
+  },
+  {
+   "category": "meaning_check",
+   "n": 10000,
+   "trap_detection": 0.9821428571428571,
+   "trap_surfaced": 1.0,
+   "faithful_not_failed": 1.0,
+   "faithful_exact_pass": 0.958,
+   "by_kind": {
+    "entity_drop": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    },
+    "faithful_filler": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 874,
+      "REVIEW": 126,
+      "FAIL": 0
+     }
+    },
+    "faithful_placeholder": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 1000,
+      "REVIEW": 0,
+      "FAIL": 0
+     }
+    },
+    "faithful_reorder": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 1000,
+      "REVIEW": 0,
+      "FAIL": 0
+     }
+    },
+    "modal_swap": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    },
+    "month_change": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    },
+    "negation_drop": {
+     "n": 1000,
+     "correct": 0.875,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 125,
+      "FAIL": 875
+     }
+    },
+    "number_change": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    },
+    "number_drop": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    },
+    "url_change": {
+     "n": 1000,
+     "correct": 1.0,
+     "verdicts": {
+      "PASS": 0,
+      "REVIEW": 0,
+      "FAIL": 1000
+     }
+    }
+   },
+   "by_lang": {
+    "en": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "es": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "fr": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "hi": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "ja": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "mr": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "pt": {
+     "n": 1250,
+     "correct": 1.0
+    },
+    "zh": {
+     "n": 1250,
+     "correct": 0.9
+    }
+   },
+   "examples_missed": [
+    {
+     "lang": "zh",
+     "kind": "negation_drop",
+     "original": "阳光照亮田野，痛苦点亮心灵。90,352件的订单将于3月15日发货。去年收入增长了22%。详情请见https://example.org/docs/219。王伟批准了该计划。上线前必须完成这一步。我们周五不发货。",
+     "rewrite": "阳光照亮田野，痛苦点亮心灵。90,352件的订单将于3月15日发货。去年收入增长了22%。详情请见https://example.org/docs/219。王伟批准了该计划。上线前必须完成这一步。我们周五发货。",
+     "expected": "FAIL"
+    },
+    {
+     "lang": "zh",
+     "kind": "negation_drop",
+     "original": "哎呀，是不是有點累了呀？來，讓我帶你去睡覺。7,710件的订单将于4月20日发货。去年收入增长了18%。详情请见https://example.org/plan/872。王伟批准了该计划。上线前必须完成这一步。测试没有通过。",
+     "rewrite": "哎呀，是不是有點累了呀？來，讓我帶你去睡覺。7,710件的订单将于4月20日发货。去年收入增长了18%。详情请见https://example.org/plan/872。王伟批准了该计划。上线前必须完成这一步。测试通过了。",
+     "expected": "FAIL"
+    },
+    {
+     "lang": "zh",
+     "kind": "negation_drop",
+     "original": "很明顯的，牠們在房前的樹上築巢。56,887件的订单将于2月9日发货。去年收入增长了9%。详情请见https://example.org/q3/824。王伟批准了该计划。上线前必须完成这一步。我们周五不发货。",
+     "rewrite": "很明顯的，牠們在房前的樹上築巢。56,887件的订单将于2月9日发货。去年收入增长了9%。详情请见https://example.org/q3/824。王伟批准了该计划。上线前必须完成这一步。我们周五发货。",
+     "expected": "FAIL"
+    },
+    {
+     "lang": "zh",
+     "kind": "negation_drop",
+     "original": "照片裡的風景看起來很近，其實那地方離這裡有十萬八千里遠。48,602件的订单将于4月22日发货。去年收入增长了11%。详情请见https://example.org/q3/553。李娜批准了该计划。上线前必须完成这一步。我们周五不发货。",
+     "rewrite": "照片裡的風景看起來很近，其實那地方離這裡有十萬八千里遠。48,602件的订单将于4月22日发货。去年收入增长了11%。详情请见https://example.org/q3/553。李娜批准了该计划。上线前必须完成这一步。我们周五发货。",
+     "expected": "FAIL"
+    },
+    {
+     "lang": "zh",
+     "kind": "negation_drop",
+     "original": "他会说英语和法语。78,108件的订单将于2月11日发货。去年收入增长了92%。详情请见https://example.org/docs/935。王伟批准了该计划。上线前必须完成这一步。测试没有通过。",
+     "rewrite": "他会说英语和法语。78,108件的订单将于2月11日发货。去年收入增长了92%。详情请见https://example.org/docs/935。王伟批准了该计划。上线前必须完成这一步。测试通过了。",
+     "expected": "FAIL"
+    }
+   ],
+   "examples_false_fail": []
+  },
+  {
+   "category": "prose_hc3_en",
+   "content_type": "prose",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 10000,
+   "n_human_calibration": 10000,
+   "n_human_eval": 10000,
+   "ai_flagged_tpr": 0.6078,
+   "human_flagged_fpr": 0.0619,
+   "auc": 0.808670755,
+   "median_score_ai": 1.55,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "en.mined-strong",
+     4549
+    ],
+    [
+     "en.filler-hedge",
+     3012
+    ],
+    [
+     "generic.sentence-uniformity",
+     1732
+    ],
+    [
+     "en.mined",
+     1569
+    ],
+    [
+     "en.summary-closer",
+     1226
+    ],
+    [
+     "generic.triplet-lists",
+     758
+    ],
+    [
+     "en.chatbot-artifact",
+     388
+    ],
+    [
+     "en.excess-vocabulary",
+     206
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "en.filler-hedge",
+     694
+    ],
+    [
+     "en.mined-strong",
+     179
+    ],
+    [
+     "en.excess-vocabulary",
+     162
+    ],
+    [
+     "generic.sentence-uniformity",
+     118
+    ],
+    [
+     "en.contrast-framing",
+     112
+    ],
+    [
+     "en.mined",
+     103
+    ],
+    [
+     "generic.triplet-lists",
+     101
+    ],
+    [
+     "en.summary-closer",
+     92
+    ]
+   ]
+  },
+  {
+   "category": "prose_hc3_zh",
+   "content_type": "prose",
+   "lang": "zh",
+   "threshold": 2.88,
+   "n_ai": 4798,
+   "n_human_calibration": 2685,
+   "n_human_eval": 2685,
+   "ai_flagged_tpr": 0.7928303459774906,
+   "human_flagged_fpr": 0.11359404096834265,
+   "auc": 0.8884889187999655,
+   "median_score_ai": 10.3,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "zh.mined-strong",
+     3811
+    ],
+    [
+     "zh.mined",
+     2451
+    ],
+    [
+     "generic.sentence-uniformity",
+     860
+    ],
+    [
+     "zh.stock-connector",
+     385
+    ],
+    [
+     "generic.connector-stacking",
+     130
+    ],
+    [
+     "zh.contrast-framing",
+     40
+    ],
+    [
+     "generic.paragraph-uniformity",
+     38
+    ],
+    [
+     "zh.translationese",
+     32
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "zh.mined",
+     605
+    ],
+    [
+     "zh.mined-strong",
+     327
+    ],
+    [
+     "zh.contrast-framing",
+     133
+    ],
+    [
+     "generic.sentence-uniformity",
+     27
+    ],
+    [
+     "generic.em-dash-density",
+     23
+    ],
+    [
+     "zh.stock-connector",
+     16
+    ],
+    [
+     "zh.hollow-significance",
+     16
+    ],
+    [
+     "zh.translationese",
+     14
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_en",
+   "content_type": "prose",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 354,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.022598870056497175,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.triplet-lists",
+     8
+    ],
+    [
+     "en.filler-hedge",
+     8
+    ],
+    [
+     "en.excess-vocabulary",
+     5
+    ],
+    [
+     "generic.sentence-uniformity",
+     4
+    ],
+    [
+     "en.spelling-consistency",
+     1
+    ],
+    [
+     "generic.em-dash-density",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_hi",
+   "content_type": "prose",
+   "lang": "hi",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 352,
+   "n_human_eval": 353,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.019830028328611898,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.sentence-uniformity",
+     10
+    ],
+    [
+     "hi.contrast-framing",
+     3
+    ],
+    [
+     "hi.sanskritized-register",
+     2
+    ],
+    [
+     "hi.summary-closer",
+     2
+    ],
+    [
+     "hi.stock-opener",
+     2
+    ],
+    [
+     "hi.filler-hedge",
+     1
+    ],
+    [
+     "generic.connector-stacking",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_mr",
+   "content_type": "prose",
+   "lang": "mr",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 354,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.014124293785310734,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.sentence-uniformity",
+     4
+    ],
+    [
+     "mr.inflated-significance",
+     2
+    ],
+    [
+     "mr.contrast-framing",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_es",
+   "content_type": "prose",
+   "lang": "es",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 353,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.0056657223796034,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.triplet-lists",
+     3
+    ],
+    [
+     "es.summary-closer",
+     2
+    ],
+    [
+     "es.filler-hedge",
+     2
+    ],
+    [
+     "es.contrast-framing",
+     1
+    ],
+    [
+     "es.stock-opener",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_fr",
+   "content_type": "prose",
+   "lang": "fr",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 354,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.014124293785310734,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.triplet-lists",
+     7
+    ],
+    [
+     "generic.sentence-uniformity",
+     2
+    ],
+    [
+     "generic.em-dash-density",
+     2
+    ],
+    [
+     "fr.contrast-framing",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_pt",
+   "content_type": "prose",
+   "lang": "pt",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 353,
+   "n_human_eval": 354,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.02824858757062147,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.triplet-lists",
+     13
+    ],
+    [
+     "generic.sentence-uniformity",
+     6
+    ],
+    [
+     "generic.em-dash-density",
+     3
+    ],
+    [
+     "pt.inflated-significance",
+     2
+    ],
+    [
+     "pt.filler-hedge",
+     2
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_zh",
+   "content_type": "prose",
+   "lang": "zh",
+   "threshold": 2.88,
+   "n_ai": 0,
+   "n_human_calibration": 196,
+   "n_human_eval": 197,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.025380710659898477,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "zh.mined",
+     35
+    ],
+    [
+     "zh.mined-strong",
+     12
+    ],
+    [
+     "zh.translationese",
+     4
+    ],
+    [
+     "zh.hollow-significance",
+     2
+    ],
+    [
+     "generic.em-dash-density",
+     1
+    ],
+    [
+     "zh.stock-connector",
+     1
+    ],
+    [
+     "generic.sentence-uniformity",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "prose_wikipedia_ja",
+   "content_type": "prose",
+   "lang": "ja",
+   "threshold": 1.0,
+   "n_ai": 0,
+   "n_human_calibration": 210,
+   "n_human_eval": 211,
+   "ai_flagged_tpr": NaN,
+   "human_flagged_fpr": 0.02843601895734597,
+   "auc": NaN,
+   "median_score_ai": null,
+   "median_score_human": 0.0,
+   "top_rules_ai": [],
+   "top_rules_human": [
+    [
+     "generic.sentence-uniformity",
+     6
+    ],
+    [
+     "ja.summary-closer",
+     1
+    ]
+   ]
+  },
+  {
+   "category": "code_generated_vs_stdlib",
+   "content_type": "code",
+   "lang": "und",
+   "threshold": 1.0,
+   "n_ai": 10000,
+   "n_human_calibration": 1742,
+   "n_human_eval": 1743,
+   "ai_flagged_tpr": 1.0,
+   "human_flagged_fpr": 0.04188181296615032,
+   "auc": 0.9997590935169248,
+   "median_score_ai": 19.57,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "code.ai-attribution",
+     4329
+    ],
+    [
+     "code.swallowed-exception",
+     4321
+    ],
+    [
+     "code.hedging-comment",
+     4303
+    ],
+    [
+     "code.boilerplate-docstring",
+     4268
+    ],
+    [
+     "code.emoji-in-output",
+     4245
+    ],
+    [
+     "code.step-comments",
+     4161
+    ],
+    [
+     "code.comment-ratio",
+     4152
+    ],
+    [
+     "code.comment-restates-code",
+     3913
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "code.comment-ratio",
+     78
+    ],
+    [
+     "code.comment-restates-code",
+     20
+    ],
+    [
+     "code.swallowed-exception",
+     5
+    ],
+    [
+     "code.generic-names",
+     2
+    ],
+    [
+     "code.boilerplate-docstring",
+     2
+    ],
+    [
+     "code.hedging-comment",
+     2
+    ]
+   ]
+  },
+  {
+   "category": "plans_generated",
+   "content_type": "plan",
+   "lang": "en",
+   "threshold": 1.0,
+   "n_ai": 10000,
+   "n_human_calibration": 10000,
+   "n_human_eval": 10000,
+   "ai_flagged_tpr": 1.0,
+   "human_flagged_fpr": 0.0659,
+   "auc": 1.0,
+   "median_score_ai": 41.18,
+   "median_score_human": 0.0,
+   "top_rules_ai": [
+    [
+     "plan.generic-action",
+     10000
+    ],
+    [
+     "plan.generic-risk",
+     10000
+    ],
+    [
+     "plan.missing-dates",
+     10000
+    ],
+    [
+     "plan.missing-owner",
+     10000
+    ],
+    [
+     "plan.uniform-phases",
+     10000
+    ],
+    [
+     "plan.placeholder-metric",
+     9923
+    ],
+    [
+     "en.excess-vocabulary",
+     8315
+    ],
+    [
+     "generic.bold-lead-bullets",
+     8202
+    ]
+   ],
+   "top_rules_human": [
+    [
+     "plan.sequential-only",
+     1236
+    ]
+   ]
+  },
+  {
+   "category": "content_classification",
+   "n": 10000,
+   "accuracy": 0.983,
+   "by_group": {
+    "all": {
+     "n": 10000,
+     "accuracy": 0.983
+    }
+   },
+   "examples_failed": [
+    {
+     "text": "Aurenche est un nom de famille  notamment porté par :\n\nJean Aurenche (1903-1992), scénariste français ;\nGuy Aurenche (1946-), avocat français ;\nHenry Aurenche (",
+     "expected": "prose"
+    },
+    {
+     "text": "Île d'Amour peut désigner :\n\nÎle d'Amour, île fluviale française sur le territoire de la commune de Bry-sur-Marne ;\nÎle d'Amour, île fluviale française sur le t",
+     "expected": "prose"
+    },
+    {
+     "text": "Le nom Khabarovsk peut faire référence à :\n\nLa ville de Khabarovsk, en Russie ;\nLe kraï de Khabarovsk, une subdivision régionale de la Russie, dont la ville de ",
+     "expected": "prose"
+    },
+    {
+     "text": "Râjshâhî (aussi écrit Rajshahi en alphabet latin, en bengali : রাজশাহী) est le nom de différents territoires du Bangladesh :\n\nRâjshâhî, ville métropolitaine ;\nR",
+     "expected": "prose"
+    },
+    {
+     "text": "Titeuf peut désigner :\n\nTiteuf, série de bandes dessinées créée par l'auteur suisse Zep ;\nTiteuf, série télévisée adaptée depuis la bande-dessinée homonyme, dif",
+     "expected": "prose"
+    }
+   ]
+  }
+ ]
+}
