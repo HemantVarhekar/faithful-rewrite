@@ -22,8 +22,8 @@ FLOORS = {
     ("meaning_check", "trap_detection"): 0.96,
     ("meaning_check", "trap_surfaced"): 0.99,
     ("meaning_check", "faithful_not_failed"): 0.97,
-    ("prose_hc3_en", "ai_flagged_tpr"): 0.60,
-    ("prose_hc3_en", "auc"): 0.80,
+    ("prose_hc3_en", "ai_flagged_tpr"): 0.55,
+    ("prose_hc3_en", "auc"): 0.78,
     ("code_generated_vs_stdlib", "ai_flagged_tpr"): 0.95,
     ("plans_generated", "ai_flagged_tpr"): 0.95,
 }

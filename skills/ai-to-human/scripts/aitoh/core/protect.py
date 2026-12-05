@@ -31,7 +31,7 @@ _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 _CODE = re.compile(r"`([^`\n]+)`")
 _QUOTES = [re.compile(p) for p in (r"\"([^\"\n]{2,200})\"", r"“([^”\n]{2,200})”", r"«\s?([^»\n]{2,200}?)\s?»",
                                    r"「([^」\n]{1,200})」", r"『([^』\n]{1,200})』", r"„([^“\n]{2,200})“")]
-_NUM = re.compile(r"(?<![A-Za-z0-9_.,])([$€£₹¥]\s?)?(\d+(?:[.,   ]\d+)*)(\s?%|\s?(?:€|₹|元|円|percent|por ciento|"
+_NUM = re.compile(r"(?<![A-Za-z0-9_])(?<!\d[.,])([$€£₹¥]\s?)?(\d+(?:[.,   ]\d+)*)(\s?%|\s?(?:€|₹|元|円|percent|por ciento|"
                   r"pour cent|por cento|प्रतिशत|टक्के))?(?![\d])", re.IGNORECASE)
 _CJK_COUNTERS = set("个個人年月日号號天次名项項件家元块塊米倍岁歲点點周週本台种種つ回円社枚分秒度割%％")
 _MONTHS = {

@@ -68,6 +68,17 @@ def main() -> int:
                                  str(FIX / "en.after.txt")]),
         "verify_10_pages": measure(["verify", "--original", str(ten_pages), "--rewrite", str(ten_pages)]),
     }
+    if "--files" in sys.argv:
+        img_fix = ROOT / "evals/fixtures/images"
+        ocr_json = tmp / "ocr.json"
+        rows["pdf_build_hi"] = measure(["pdf", "build", "--in", str(FIX / "hi.after.txt"), "--out", str(tmp / "hi.pdf")])
+        rows["pdf_extract"] = measure(["pdf", "extract", "--in", str(tmp / "hi.pdf")])
+        rows["image_extract_en (OCR, models cached)"] = measure(["image", "extract", "--in", str(img_fix / "en.png"),
+                                                                  "--lang", "en", "--out", str(ocr_json)])
+        rows["image_build_en (erase+draw+re-OCR)"] = measure(["image", "build", "--in", str(img_fix / "en.png"),
+                                                               "--lang", "en", "--regions", str(ocr_json),
+                                                               "--edits", str(img_fix / "en.edits.json"),
+                                                               "--out", str(tmp / "en.png")])
     out = {"platform": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
            "cpus": os.cpu_count(), "results": rows}
     (ROOT / "reports").mkdir(exist_ok=True)

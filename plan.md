@@ -387,7 +387,19 @@ Tells change with every model release [R§1 IEEE, R§4 plainly, Fast Company].
 
 > **Estimates, not measurements.** They come from typical library and model sizes, and they get **replaced with measured numbers** in Phases 2, 6 and 7 (see the "Measure" rows below). Claude itself runs on Anthropic's servers, so only the helper scripts use the user's machine.
 
-### Resource use per feature
+### Measured (2026-12-06, Windows 11, 4 cores, 19.8 GB RAM, no GPU; `python tools/bench.py --files`)
+| Command | Time | Peak RAM (Python process) |
+|---|---|---|
+| `analyze` short text / 10 pages | 0.25-0.3 s / 0.35 s | ~20 MB / 22 MB |
+| `verify` short / 10 pages | 0.17 s / 0.29 s | ~18 MB |
+| `pdf build` (Hindi) | 1.6 s | 61 MB + the Chromium process (~150-250 MB, not included) |
+| `pdf extract` | 0.34 s | 45 MB |
+| `image extract` (EasyOCR, models cached) | 15.6 s | 0.9 GB |
+| `image build` (erase + draw + re-OCR) | 19.0 s | 0.93 GB |
+
+**Versus the estimates below:** the core is lighter than estimated (20 MB vs 30-60 MB). Image editing is heavier (0.9 GB, 15-19 s vs 300-600 MB, 3-10 s), because OCR uses EasyOCR on PyTorch instead of Tesseract (architecture.md D9: Tesseract needs an admin install on Windows). Both still fit the **Files** profile (8 GB). First OCR use also downloads ~100 MB of models per language group.
+
+### Resource use per feature (original estimates)
 | Feature | Release | Peak RAM | CPU time (typical doc) | Disk | GPU |
 |---|---|---|---|---|---|
 | Core: rules + `detect_tells.py` + `check_meaning.py` layer 1 (standard library) | v0.1 | ~30–60 MB | < 1 s | < 5 MB | No |
