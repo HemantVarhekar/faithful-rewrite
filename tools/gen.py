@@ -385,7 +385,7 @@ _OPS = [("total", "sum of the values", "total = sum(values)"), ("count", "number
 def gen_code_ai(n: int, seed: int = 18) -> List[dict]:
     rng = random.Random(seed)
     out = []
-    for i in range(n):
+    for _ in range(n):
         fn = rng.choice(["process_data", "calculate_total", "load_users", "parse_config", "fetch_items",
                          "clean_records", "build_report", "send_email"])
         lines = [f"def {fn}(values, items, user):"]

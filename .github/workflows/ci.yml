@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"   # weekly: catch drift in the public datasets
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.17.6
+      - run: ruff check skills tools tests
+      - name: Language registry is in sync
+        run: python tools/build_registry.py --check
+
+  test:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest
+      - name: Unit + golden tests (core needs no third-party packages)
+        run: python -m pytest -q
+      - name: CLI smoke
+        shell: bash
+        run: |
+          python -I skills/ai-to-human/scripts/aitoh.py --version
+          echo "In today's fast-paced world, it plays a crucial role." | python -I skills/ai-to-human/scripts/aitoh.py analyze --in -
+          python -I skills/ai-to-human/scripts/aitoh.py doctor
+
+  efficacy:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - name: Cache public test data
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: rawdata-${{ hashFiles('tools/fetch_data.py') }}
+      - name: Fetch public test data (Tatoeba, HC3, stdlib code)
+        run: python tools/fetch_data.py tatoeba hc3 stdlib
+      - name: Data-driven tests
+        run: python -m pytest -q
+      - name: Efficacy smoke (1,000 cases per category)
+        run: python tools/eval.py --n 1000 --only scripts,digits,cjk,sentences,langid,variant,meaning,prose,code,plans,classify
+      - name: Efficacy gates
+        run: python tools/gate.py reports/efficacy-smoke.json
+      - name: Benchmark (time + peak memory)
+        run: python tools/bench.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: efficacy-and-bench
+          path: reports/
+
+  plugin:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plugin layout
+        run: |
+          test -f .claude-plugin/plugin.json
+          test -f .claude-plugin/marketplace.json
+          test -f skills/ai-to-human/SKILL.md
+          python -c "import json;[json.load(open(p)) for p in ['.claude-plugin/plugin.json','.claude-plugin/marketplace.json']]"
+      - name: No large or private files committed
+        run: |
+          ! git ls-files | grep -E '^data/|\.env$|\.pem$'
+          test $(git ls-files | xargs -I{} du -k "{}" 2>/dev/null | sort -n | tail -1 | cut -f1) -lt 2048

@@ -1,0 +1,12 @@
+{
+ "rewrites": {
+  "en": {"detected": "en-GB", "verdict_in": ["PASS"]},
+  "es": {"detected": "es", "verdict_in": ["PASS", "REVIEW"]},
+  "fr": {"detected": "fr", "verdict_in": ["PASS", "REVIEW"]},
+  "hi": {"detected": "hi", "verdict_in": ["PASS"]},
+  "ja": {"detected": "ja", "verdict_in": ["PASS"]},
+  "mr": {"detected": "mr", "verdict_in": ["PASS", "REVIEW"]},
+  "pt": {"detected": "pt", "verdict_in": ["PASS", "REVIEW"]},
+  "zh": {"detected": "zh", "verdict_in": ["PASS"]}
+ }
+}

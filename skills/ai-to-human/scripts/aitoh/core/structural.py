@@ -137,6 +137,21 @@ _STOP = {"the", "a", "an", "to", "of", "and", "or", "in", "on", "for", "with", "
          "we", "from", "by", "as", "at", "be", "new", "variable", "value", "function"}
 
 
+# What a narrating comment says when the code line only has an operator or keyword.
+_OP_VERBS = [
+    (re.compile(r"\+=|\+\+"), {"increment", "increase", "add"}),
+    (re.compile(r"-=|--(?!\s)"), {"decrement", "decrease", "subtract"}),
+    (re.compile(r"(?<![=!<>])=(?!=)"), {"set", "assign", "initialize", "initialise", "store", "create", "define"}),
+    (re.compile(r"\bfor\b|\bwhile\b|\.forEach\b"), {"loop", "iterate", "go", "through"}),
+    (re.compile(r"\bif\b"), {"check", "whether"}),
+    (re.compile(r"\breturn\b"), {"return"}),
+    (re.compile(r"\bprint\b|console\.log|\blog(ger)?\."), {"print", "log", "display", "output", "show"}),
+    (re.compile(r"\.append\(|\.push\(|\.add\("), {"add", "append", "push"}),
+    (re.compile(r"\bimport\b|\brequire\("), {"import", "load"}),
+    (re.compile(r"\bopen\(|\.read\("), {"open", "read", "load"}),
+]
+
+
 def _split_ident(tok: str) -> List[str]:
     parts = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", tok).replace("_", " ").lower().split()
     return parts
@@ -159,6 +174,9 @@ def comment_restates_code(text: str, lang: str, script: str, min_overlap: float 
         code_words = set()
         for tok in _TOKEN.findall(nxt):
             code_words.update(_split_ident(tok))
+        for pattern, verbs in _OP_VERBS:
+            if pattern.search(nxt):
+                code_words.update(verbs)
         stems = lambda w: {w, w.rstrip("s"), w[:-2] if w.endswith("es") else w,  # noqa: E731
                            w[:-3] if w.endswith("ing") else w, w[:-1] if w.endswith("e") else w}
         hit = sum(1 for w in cwords if stems(w) & code_words)
