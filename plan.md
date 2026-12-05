@@ -3,7 +3,7 @@
 > Sources: every claim below points to a section of [reference.md](reference.md), written as **[R§n]**.
 > Claims with no source there are labeled **(unsourced heuristic)**.
 > **How it's built** (system architecture, Python vs Rust, design patterns, optimization, contracts): see **[architecture.md](architecture.md)**.
-> Status: planning only. Nothing is built yet. Revision 4 adds the architecture link and the CLI-based layout.
+> Status: **v0.1 built overnight 2026-12-05** (plus PDF and image output). Build log and measured results: **[steps.md](steps.md)**.
 
 ### Citation key: [reference.md](reference.md)
 | Key | Section in reference.md |
@@ -242,7 +242,7 @@ Arabic dialects (Egyptian, Levantine, Sudanese) share MSA's rules plus a dialect
 
 ² **Speaker-weighted override (your decision, rev. 3).** Web corpus size favors small, well-connected European languages over large African and South American ones. So **Breton, Romansh and Scottish Gaelic were swapped out** (they keep tier C), and **Fula, Lingala and Quechua were swapped in**, since each has millions of speakers. Limburgish, Northern Sotho and Guarani have comparable CC-100 sizes but stay outside the 100. The three added languages have the **smallest corpora in the list**, so their tier-B lists will be the least reliable and are built last.
 
-**Combined coverage:** 38 + 62 + 22 Indian − 9 overlap (Hindi, Bengali, Urdu, Marathi, Telugu, Tamil, Gujarati, Kannada, Punjabi) = **113 languages** in scope. About 100 have a CC-100 corpus (eligible for tier B), and the rest start at tier C.
+**Combined coverage:** 38 + 62 + 22 Indian − 8 overlap (Hindi, Bengali, Urdu, Marathi, Telugu, Tamil, Gujarati, Kannada) = **114 languages**. *(Implementation note: Punjabi appears twice, as `pnb` Western Punjabi in Shahmukhi in the world list and `pa` in Gurmukhi in the Indian list, so it is not an overlap. The registry has 114 languages + en-US/en-GB = 116 entries.)* in scope. About 100 have a CC-100 corpus (eligible for tier B), and the rest start at tier C.
 
 #### What the scripts must handle
 - **Scripts:** Latin, Han (Simplified + Traditional), Kana, Hangul, Arabic/Perso-Arabic, Hebrew, Cyrillic, Greek, Armenian, Georgian, Ethiopic, Thai, Lao, Khmer, Myanmar (Unicode + **Zawgyi**), Sinhala, Mongolian (Cyrillic), Devanagari, Bengali-Assamese, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Ol Chiki, Meitei Mayek
@@ -347,7 +347,7 @@ AIToHumanSkills/
 |---|---|---|---|---|
 | Content | Prose, code, plans | + Slides (.pptx) | | |
 | Files out | Text / Markdown | + **PDF mode A** (clean new PDF) | + **Image** editing; PDF mode B (same layout) | |
-| Languages | English + Hindi tier A; **all 113 at tier C** (script handling, digits, sentence split, romanized Indic) | + Chinese tier A; tier-B lists for the 22 Indian + top-38 world languages | | + tier-B lists for ranks 39–100; native review B → A |
+| Languages | English + Hindi tier A; **all 114 at tier C** (script handling, digits, sentence split, romanized Indic) | + Chinese tier A; tier-B lists for the 22 Indian + top-38 world languages | | + tier-B lists for ranks 39–100; native review B → A |
 | Meaning check | Layers 1 + 2 | + Layer 3 (`--deep`) | | |
 
 All five gaps get at least a basic version in v0.1, and v0.1 can ship to GitHub well before the full language rollout. **No release needs a GPU.**
@@ -359,7 +359,7 @@ All five gaps get at least a basic version in v0.1, and v0.1 can ship to GitHub 
 | **1. Core skill** | SKILL.md (§2 workflow); prose.md, code.md, plans.md | A local install triggers for prose, code and plan requests |
 | **2. Diagnose script** | `detect_tells.py` + `scriptinfo.py` + tests; **threshold calibration**; `doctor.py` (Basic checks) | Known tells are flagged in English fixtures; ≤10% of human fixtures are above the threshold; output is the same on every run; **Measure:** peak RAM + time on a 10-page document is recorded in §9 |
 | **3. Meaning check** | `check_meaning.py` layer 1 + meaning-check.md + tests | Traps (changed number, dropped "not", must → may, Devanagari digit change, Tamil negative verb caught by layer 2) FAIL; faithful paraphrases PASS |
-| **4. Languages** | `_generic.md`, `_index.json` (113), `hi.md` | Hindi + Hinglish fixtures flagged correctly and code-mixing kept; a tier-C language (e.g. Swahili) gets the generic flags; low-confidence Devanagari text triggers the "ask the user" step |
+| **4. Languages** | `_generic.md`, `languages.json` (114), `hi.md` | Hindi + Hinglish fixtures flagged correctly and code-mixing kept; a tier-C language (e.g. Swahili) gets the generic flags; low-confidence Devanagari text triggers the "ask the user" step |
 | **5. Evals + release v0.1** | `evals.json`, skill-creator run, README, first commit; GitHub repo **only with your OK** | Beats the no-skill baseline; installs with `/plugin marketplace add <you>/AIToHumanSkills` |
 | **6. v0.2** | slides.md + .pptx support, zh.md, `--deep` layer 3, `build_phrase_list.py`, first tier-B lists, **`make_pdf.py` mode A** | Layer 3 thresholds set from evals; `hi.json` built and diffed against `hi.md`; **PDFs in English, Hindi, Tamil, Arabic and Chinese render correctly and pass the re-extract check**; `doctor.py --files --deep` works on Windows and on macOS or Linux; **Measure:** PDF mode A, OCR and `--deep` RAM and time recorded in §9 |
 | **7. v0.3** | **`edit_image.py`**, PDF **mode B**, outputs.md | Slide screenshots and posters in English, Hindi and Arabic come out with the text replaced and **pass the re-OCR check**; stylized text gets flagged, not mangled; mode B reports pages that don't fit; **Measure:** image and mode B RAM and time recorded in §9 |
