@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""ai-to-human CLI facade (architecture.md §6.1).
+
+    python -I aitoh.py analyze --in FILE|-  [--type auto|prose|code|plan|slides] [--lang auto|ISO]
+    python -I aitoh.py verify  --original FILE --rewrite FILE [--lang ISO] [--deep]
+    python -I aitoh.py doctor  [--files] [--deep] [--lang hi,ja]
+    python -I aitoh.py --version
+
+JSON on stdout, logs on stderr. Exit codes: 0 ok · 1 verification failed · 2 bad input · 3 missing dependency.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+# `python -I` keeps the script directory off sys.path (safer); add our package directory explicitly.
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from aitoh import SCHEMA_VERSION, __version__  # noqa: E402
+
+
+def _emit(obj) -> None:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
+    except (AttributeError, ValueError):
+        pass
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False, indent=1) + "\n")
+
+
+def _read(path: str) -> str:
+    if path == "-":
+        data = sys.stdin.buffer.read()
+        return data.decode("utf-8-sig", errors="replace")
+    p = Path(path)
+    if not p.exists():
+        raise FileNotFoundError(path)
+    return p.read_bytes().decode("utf-8-sig", errors="replace")
+
+
+def cmd_analyze(args) -> int:
+    from aitoh.core.analyze import analyze
+
+    text = _read(args.input)
+    ext = os.path.splitext(args.input)[1] if args.input != "-" else None
+    ctype = None if args.type == "auto" else args.type
+    lang = None if args.lang == "auto" else args.lang
+    report = analyze(text, ext=ext, lang=lang, content_type=ctype).to_dict()
+    report["schema"] = SCHEMA_VERSION
+    _emit(report)
+    return 0
+
+
+def cmd_verify(args) -> int:
+    from aitoh.core.verify import compare
+
+    semantic = None
+    if args.deep:
+        try:
+            from aitoh.adapters.semantic_deep import DeepSemanticScorer
+
+            semantic = DeepSemanticScorer()
+        except ImportError as e:
+            print(f"--deep unavailable: {e}. Run: python aitoh.py doctor --deep", file=sys.stderr)
+    original, rewrite = _read(args.original), _read(args.rewrite)
+    verdict = compare(original, rewrite, lang=args.lang, semantic=semantic).to_dict()
+    verdict["schema"] = SCHEMA_VERSION
+    _emit(verdict)
+    return 1 if verdict["verdict"] == "FAIL" else 0
+
+
+def cmd_doctor(args) -> int:
+    from aitoh.doctor import run
+
+    result = run(files=args.files, deep=args.deep, langs=[x for x in (args.lang or "").split(",") if x])
+    _emit(result)
+    return 0 if result["ok"] else 3
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="aitoh", description="ai-to-human deterministic helpers")
+    ap.add_argument("--version", action="version", version=f"aitoh {__version__} (schema {SCHEMA_VERSION})")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    a = sub.add_parser("analyze", help="detect content type, language, AI tells, score, protected facts")
+    a.add_argument("--in", dest="input", required=True, help="file path or - for stdin")
+    a.add_argument("--type", default="auto", choices=["auto", "prose", "code", "plan", "slides"])
+    a.add_argument("--lang", default="auto", help="ISO code (en, en-US, en-GB, hi, mr, es, fr, pt, zh, ja, …)")
+    a.set_defaults(fn=cmd_analyze)
+
+    v = sub.add_parser("verify", help="meaning check: compare original and rewrite")
+    v.add_argument("--original", required=True)
+    v.add_argument("--rewrite", required=True)
+    v.add_argument("--lang", default=None)
+    v.add_argument("--deep", action="store_true", help="add semantic scoring (needs the [deep] extra)")
+    v.set_defaults(fn=cmd_verify)
+
+    d = sub.add_parser("doctor", help="check optional dependencies and print fix commands")
+    d.add_argument("--files", action="store_true", help="check PDF/image dependencies")
+    d.add_argument("--deep", action="store_true", help="check semantic-scoring dependencies")
+    d.add_argument("--lang", default="", help="comma-separated languages to check fonts/OCR packs for")
+    d.set_defaults(fn=cmd_doctor)
+
+    args = ap.parse_args(argv)
+    try:
+        return args.fn(args)
+    except FileNotFoundError as e:
+        print(f"input not found: {e}", file=sys.stderr)
+        return 2
+    except UnicodeError as e:
+        print(f"could not decode input as UTF-8: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

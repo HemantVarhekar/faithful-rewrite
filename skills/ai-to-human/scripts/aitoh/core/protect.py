@@ -1,0 +1,203 @@
+"""Protected-fact extraction: the facts a rewrite must not change (plan.md §2 step 7, G5 layer 1).
+
+Extracts numbers (any script's digits, CJK numerals, currency, %), month/day names, URLs, e-mails,
+inline code, quoted text, named-entity candidates, negation counts and modal-verb strength classes.
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from decimal import Decimal, InvalidOperation
+from functools import lru_cache
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+from .model import Protected
+from .scriptinfo import CJK_NUMERAL_RE, NO_SPACE_SCRIPTS, cjk_numeral_value, normalize_digits, split_sentences
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "languages.json"
+COMMA_DECIMAL = {"es", "fr", "pt", "de", "it", "nl", "ru", "pl", "tr", "id", "vi", "ro", "cs", "sv", "da", "no",
+                 "fi", "hu", "uk", "bg", "el", "sk", "hr", "sl", "lt", "lv", "et", "ca", "gl", "eu"}
+
+PLACEHOLDER_RE = re.compile(
+    r"\[(?:TODO|TBD|FIXME|PENDIENTE|POR DEFINIR|À FAIRE|A DÉFINIR|A FAZER|A DEFINIR|बाकी|तय करें|ठरवायचे|"
+    r"待定|待补充|要確認|未定)\b[^\]\n]*\]", re.IGNORECASE)
+
+_URL = re.compile(r"\b(?:https?://|www\.)[^\s<>()\"'“”«»]+", re.IGNORECASE)
+_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
+_CODE = re.compile(r"`([^`\n]+)`")
+_QUOTES = [re.compile(p) for p in (r"\"([^\"\n]{2,200})\"", r"“([^”\n]{2,200})”", r"«\s?([^»\n]{2,200}?)\s?»",
+                                   r"「([^」\n]{1,200})」", r"『([^』\n]{1,200})』", r"„([^“\n]{2,200})“")]
+_NUM = re.compile(r"(?<![\w.,])([$€£₹¥]\s?)?(\d+(?:[.,   ]\d+)*)(\s?%|\s?(?:€|₹|元|円|percent|por ciento|"
+                  r"pour cent|por cento|प्रतिशत|टक्के))?(?![\d])", re.IGNORECASE)
+_CJK_COUNTERS = set("个個人年月日号號天次名项項件家元块塊米倍岁歲点點周週本台种種つ回円社枚分秒度割%％")
+_MONTHS = {
+    "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+    "es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+           "noviembre", "diciembre", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
+    "fr": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+           "novembre", "décembre", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
+    "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+           "novembro", "dezembro", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira",
+           "sábado", "domingo"],
+    "hi": ["जनवरी", "फरवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "सितम्बर",
+           "अक्टूबर", "नवंबर", "नवम्बर", "दिसंबर", "दिसम्बर", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार",
+           "शुक्रवार", "शनिवार", "रविवार"],
+    "mr": ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर",
+           "नोव्हेंबर", "डिसेंबर", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"],
+}
+# "may" (English modal) and "mai"/"मे" collide with month names; only count them as months next to a number.
+_AMBIGUOUS_MONTHS = {"may", "mai", "मे", "march", "mars"}
+_CAP = re.compile(r"\b([A-ZÀ-ÖØ-Þ][\w'’-]*[\w]|[A-Z]{2,})\b")
+
+
+@lru_cache(maxsize=1)
+def registry() -> Dict[str, dict]:
+    return json.loads(DATA.read_text(encoding="utf-8"))["languages"]
+
+
+def lang_entry(lang: str) -> dict:
+    reg = registry()
+    return reg.get(lang) or reg.get(lang.split("-")[0]) or {}
+
+
+def _canon_number(cur: str, body: str, unit: str, lang: str) -> str:
+    base = lang.split("-")[0]
+    s = body.replace(" ", " ").replace(" ", " ")
+    if base in COMMA_DECIMAL:
+        s = s.replace(" ", "").replace(".", "").replace(",", ".")
+    else:
+        s = s.replace(" ", "").replace(",", "")
+    try:
+        val = Decimal(s).normalize()
+        s = format(val, "f")
+    except (InvalidOperation, ValueError):
+        pass
+    unit = (unit or "").strip().lower()
+    unit = "%" if unit in ("%", "percent", "por ciento", "pour cent", "por cento", "प्रतिशत", "टक्के") else unit
+    return f"{(cur or '').strip()}{s}{unit}"
+
+
+def _strip_spans(text: str) -> Tuple[str, List[str], List[str], List[str]]:
+    code = _CODE.findall(text)
+    text = _CODE.sub(" ", text)
+    urls = [u.rstrip(".,;:!?)") for u in _URL.findall(text)]
+    text = _URL.sub(" ", text)
+    emails = _EMAIL.findall(text)
+    text = _EMAIL.sub(" ", text)
+    return text, code, urls, emails
+
+
+def numbers(text: str, lang: str, script: str) -> List[str]:
+    norm = normalize_digits(text)
+    out = [_canon_number(m.group(1), m.group(2), m.group(3), lang) for m in _NUM.finditer(norm)]
+    if script in ("Hani", "Jpan"):
+        for m in CJK_NUMERAL_RE.finditer(text):
+            run = m.group(0)
+            nxt = text[m.end():m.end() + 1]
+            multi = len(run) >= 2 and (any(c in "十百千万萬亿億兆" for c in run) or len(set(run)) > 1 or len(run) >= 3)
+            if multi or nxt in _CJK_COUNTERS:
+                val = cjk_numeral_value(run)
+                if val is not None:
+                    out.append(str(val) + ("%" if nxt in "%％" else ""))
+    return sorted(out)
+
+
+def months(text: str, lang: str) -> List[str]:
+    base = lang.split("-")[0]
+    names = _MONTHS.get(base, [])
+    if not names:
+        return []
+    low = text.lower()
+    out = []
+    for name in names:
+        for m in re.finditer(r"(?<![\wऀ-ॿ])" + re.escape(name) + r"(?![\wऀ-ॿ])", low):
+            if name in _AMBIGUOUS_MONTHS:
+                around = normalize_digits(low[max(0, m.start() - 6):m.end() + 6])
+                if not re.search(r"\d", around):
+                    continue
+            out.append(name)
+    return sorted(out)
+
+
+def entities(text: str, lang: str, script: str) -> List[str]:
+    """Capitalised tokens that are not sentence-initial, plus ALL-CAPS acronyms (Latin script only)."""
+    if script != "Latn":
+        return []
+    calendar = {m for names in _MONTHS.values() for m in names}
+    out = set()
+    for sent in split_sentences(text, lang):
+        toks = list(_CAP.finditer(sent))
+        for m in toks:
+            tok = m.group(1)
+            if tok.lower() in calendar:
+                continue  # month/day names are checked as dates
+            stripped = sent[:m.start()].strip(" \"'“‘«(¿¡-–—*#>")
+            initial = stripped == "" or stripped.endswith((":", "•"))
+            if tok.isupper() and len(tok) >= 2:
+                out.add(tok)
+            elif not initial and tok not in ("I", "I'm", "I’m", "I'll", "I've", "I'd"):
+                out.add(tok)
+    return sorted(out)
+
+
+def _count_terms(low: str, terms: List[str], spaced: bool, exclude: List[str]) -> int:
+    n = 0
+    for t in terms:
+        t = t.lower()
+        if t in ("n't", "n’t"):
+            n += len(re.findall(r"n['’]t\b", low))
+            continue
+        if t in ("n'", "n’"):
+            n += len(re.findall(r"(?<![\w])n['’](?=\w)", low))
+            continue
+        if spaced:
+            n += len(re.findall(r"(?<![\wऀ-ॿ])" + re.escape(t) + r"(?![\wऀ-ॿ])", low))
+        else:
+            n += low.count(t)
+    if not spaced and exclude:
+        for x in exclude:
+            c = low.count(x.lower())
+            if c:
+                n -= c * sum(x.lower().count(t.lower()) for t in terms)
+    return max(n, 0)
+
+
+def extract(text: str, lang: str, script: str) -> Protected:
+    entry = lang_entry(lang)
+    spaced = script not in NO_SPACE_SCRIPTS
+    quotes = []
+    for rx in _QUOTES:
+        quotes += [q.strip() for q in rx.findall(text)]
+    body, code, urls, emails = _strip_spans(text)
+    low = body.lower()
+    neg_words = entry.get("negation_words", [])
+    negs = _count_terms(low, neg_words, spaced, entry.get("negation_exclude", [])) if neg_words else 0
+    modals: Dict[str, int] = {}
+    for cls, terms in (entry.get("modals") or {}).items():
+        modals[cls] = _count_terms(low, terms, spaced, [])
+    return Protected(
+        numbers=numbers(body, lang, script),
+        dates=months(body, lang),
+        urls=sorted(urls),
+        emails=sorted(emails),
+        quotes=sorted(quotes),
+        code=sorted(code),
+        entities=entities(body, lang, script),
+        negations=negs,
+        modals=modals,
+    )
+
+
+def strip_placeholders(text: str) -> Tuple[str, int]:
+    n = len(PLACEHOLDER_RE.findall(text))
+    return PLACEHOLDER_RE.sub(" ", text), n
+
+
+def multiset_diff(a: List[str], b: List[str]) -> Tuple[List[str], List[str]]:
+    ca, cb = Counter(a), Counter(b)
+    return sorted((ca - cb).elements()), sorted((cb - ca).elements())

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+# Downloaded datasets and generated test data: rebuild with tools/fetch_data.py
+data/
+# Local outputs
+out/
+*.log
+.DS_Store

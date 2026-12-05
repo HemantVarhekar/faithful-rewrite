@@ -1,0 +1,8 @@
+{
+  "name": "ai-to-human",
+  "version": "0.1.0",
+  "description": "Make AI-sounding prose, code comments and plans read like a careful human wrote them, in many languages, and verify that no facts changed.",
+  "author": { "name": "Hemant Varhekar" },
+  "license": "MIT",
+  "keywords": ["writing", "humanize", "ai-slop", "multilingual", "code-review", "plans", "meaning-check"]
+}

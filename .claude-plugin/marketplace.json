@@ -1,0 +1,11 @@
+{
+  "name": "ai-to-human",
+  "owner": { "name": "Hemant Varhekar" },
+  "plugins": [
+    {
+      "name": "ai-to-human",
+      "source": "./",
+      "description": "Rewrite AI-sounding prose, code comments and plans so they read human, in 10+ languages, with a built-in meaning check."
+    }
+  ]
+}

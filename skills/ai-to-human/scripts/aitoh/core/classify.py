@@ -1,0 +1,88 @@
+"""Content-type classification and segmentation (Strategy selector, architecture.md §4).
+
+Order of evidence: file extension, then markdown code fences, then line-level structure.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import List, Optional, Tuple
+
+CODE_EXT = {".py", ".js", ".ts", ".tsx", ".jsx", ".java", ".kt", ".go", ".rs", ".rb", ".php", ".cs", ".cpp",
+            ".cc", ".c", ".h", ".hpp", ".swift", ".scala", ".sh", ".bash", ".ps1", ".sql", ".r", ".m", ".lua",
+            ".dart", ".pl", ".yaml", ".yml", ".toml"}
+SLIDES_EXT = {".pptx", ".key", ".odp"}
+
+_CODE_LINE = re.compile(
+    r"^\s*(def |class |import |from \S+ import|function |const |let |var |public |private |protected |"
+    r"return\b|if\s*\(|if .*:$|for\s*\(|for .* in .*:$|while\s*[(:]|try\s*[:{]|except\b|catch\s*\(|"
+    r"#include|package |using |fn |func |\}|\{$|@\w+|SELECT |INSERT |UPDATE |CREATE TABLE)"
+    r"|[;{]\s*$|^\s*\w+(\.\w+)*\s*=\s*[^=]|\w+\(.*\)\s*;?\s*$", re.IGNORECASE)
+_PLAN_WORDS = re.compile(
+    r"\b(phase|milestone|timeline|roadmap|sprint|deliverable|owner|deadline|week \d|q[1-4]\b|kick-?off|"
+    r"objective|okr|kpi|risk|dependency|backlog|rollout|go-live|launch plan|action items?|next steps|"
+    r"fase|hito|cronograma|entregable|étape|jalon|calendrier|livrable|marco|entregável|प्रोजेक्ट|"
+    r"समयरेखा|लक्ष्य|चरण|टप्पा|कालमर्यादा|阶段|里程碑|时间表|计划|フェーズ|マイルストーン|スケジュール|計画)",
+    re.IGNORECASE)
+_LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)]|\[[ xX]\]|- \[[ xX]\])\s+\S")
+_SLIDE_MARK = re.compile(r"^\s*(?:slide\s*\d+|---\s*$|#{1,2} slide)", re.IGNORECASE)
+
+
+def classify_text(text: str, ext: Optional[str] = None) -> str:
+    """Return prose | code | plan | slides for one block of text."""
+    ext = (ext or "").lower()
+    if ext in CODE_EXT:
+        return "code"
+    if ext in SLIDES_EXT:
+        return "slides"
+    lines = [ln for ln in text.split("\n") if ln.strip()]
+    if not lines:
+        return "prose"
+    code_hits = sum(1 for ln in lines if _CODE_LINE.search(ln))
+    if len(lines) >= 3 and code_hits / len(lines) >= 0.5:
+        return "code"
+    slide_marks = sum(1 for ln in lines if _SLIDE_MARK.match(ln))
+    if slide_marks >= 2:
+        return "slides"
+    list_lines = sum(1 for ln in lines if _LIST_LINE.match(ln))
+    plan_words = len(_PLAN_WORDS.findall(text))
+    if list_lines >= 3 and (plan_words >= 2 or list_lines / len(lines) >= 0.6 and plan_words >= 1):
+        return "plan"
+    return "prose"
+
+
+def segment(text: str, ext: Optional[str] = None) -> List[Tuple[str, int, int, str]]:
+    """Split a document into typed segments: (type, start_line, end_line, text), 1-based inclusive.
+
+    Fenced code blocks become code segments; the remaining text is classified as one block per
+    contiguous run. A file with a code extension is one code segment.
+    """
+    if (ext or "").lower() in CODE_EXT:
+        n = text.count("\n") + 1
+        return [("code", 1, n, text)]
+    lines = text.split("\n")
+    segs: List[Tuple[str, int, int, str]] = []
+    buf: List[str] = []
+    buf_start = 1
+    in_fence = False
+    fence_start = 0
+    for i, ln in enumerate(lines, start=1):
+        if ln.strip().startswith("```"):
+            if not in_fence:
+                if any(x.strip() for x in buf):
+                    body = "\n".join(buf)
+                    segs.append((classify_text(body, ext), buf_start, i - 1, body))
+                buf, in_fence, fence_start = [], True, i
+            else:
+                body = "\n".join(buf)
+                segs.append(("code", fence_start, i, body))
+                buf, in_fence, buf_start = [], False, i + 1
+            continue
+        if not buf and not in_fence:
+            buf_start = i
+        buf.append(ln)
+    if any(x.strip() for x in buf):
+        body = "\n".join(buf)
+        kind = "code" if in_fence else classify_text(body, ext)
+        segs.append((kind, fence_start if in_fence else buf_start, len(lines), body))
+    return segs or [("prose", 1, len(lines), text)]
