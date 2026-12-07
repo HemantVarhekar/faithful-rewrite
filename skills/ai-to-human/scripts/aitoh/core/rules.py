@@ -179,6 +179,16 @@ def run_rules(text: str, content_type: str, lang: str, script: str,
     rules = load_rules() if rules is None else rules
     checks = structural if structural is not None else structural_mod.CHECKS
     low = text.lower()
+    # str.lower() can change length ("İ" -> "i̇", two code points). Lexicon matching runs on `low`, so map
+    # each position in `low` back to the original text before reporting columns or the matched text.
+    if len(low) == len(text):
+        to_orig: List[int] = list(range(len(text) + 1))
+    else:
+        to_orig = []
+        for i, ch in enumerate(text):
+            to_orig.extend([i] * len(ch.lower()))
+        to_orig.append(len(text))
+        low = "".join(ch.lower() for ch in text)
     line_starts = [0] + [m.end() for m in re.finditer("\n", text)]
     spaced = script not in NO_SPACE_SCRIPTS
     findings: List[Finding] = []
@@ -202,9 +212,10 @@ def run_rules(text: str, content_type: str, lang: str, script: str,
                     if excl and any(low.find(x.lower(), max(0, start - len(x)), end + len(x)) != -1
                                     for x in excl):
                         continue
-                    line, col = _line_col(line_starts, start)
-                    findings.append(Finding(rule.id, line, [col, col + (end - start)], rule.severity,
-                                            text[start:end], rule.fix_hint, rule.source))
+                    o_start, o_end = to_orig[start], to_orig[end - 1] + 1
+                    line, col = _line_col(line_starts, o_start)
+                    findings.append(Finding(rule.id, line, [col, col + (o_end - o_start)], rule.severity,
+                                            text[o_start:o_end], rule.fix_hint, rule.source))
             elif rule.kind == "regex":
                 for pat in rule.patterns:
                     for m in _compiled(pat).finditer(text):

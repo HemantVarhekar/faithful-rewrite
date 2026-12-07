@@ -2,8 +2,8 @@
 """ai-to-human CLI facade (architecture.md §6.1).
 
     python -I aitoh.py analyze --in FILE|-  [--type auto|prose|code|plan|slides] [--lang auto|ISO]
-    python -I aitoh.py verify  --original FILE --rewrite FILE [--lang ISO] [--deep]
-    python -I aitoh.py doctor  [--files] [--deep] [--lang hi,ja]
+    python -I aitoh.py verify  --original FILE --rewrite FILE [--lang ISO] [--deep: not implemented yet]
+    python -I aitoh.py doctor  [--files] [--lang hi,ja]
     python -I aitoh.py --version
 
 JSON on stdout, logs on stderr. Exit codes: 0 ok · 1 verification failed · 2 bad input · 3 missing dependency.
@@ -59,16 +59,14 @@ def cmd_analyze(args) -> int:
 def cmd_verify(args) -> int:
     from aitoh.core.verify import compare
 
-    semantic = None
-    if args.deep:
-        try:
-            from aitoh.adapters.semantic_deep import DeepSemanticScorer
-
-            semantic = DeepSemanticScorer()
-        except ImportError as e:
-            print(f"--deep unavailable: {e}. Run: python aitoh.py doctor --deep", file=sys.stderr)
     original, rewrite = _read(args.original), _read(args.rewrite)
-    verdict = compare(original, rewrite, lang=args.lang, semantic=semantic).to_dict()
+    verdict = compare(original, rewrite, lang=args.lang).to_dict()
+    if args.deep:
+        # Layer 3 (LaBSE + multilingual NLI) is planned for v0.2 and not shipped yet: say so instead of
+        # pretending. Layers 1 (this script) and 2 (Claude's claim check) still apply.
+        print("--deep: semantic layer 3 is not implemented yet (planned for v0.2); layers 1 and 2 apply.",
+              file=sys.stderr)
+        verdict["layer3"] = {"status": "not-implemented", "hint": "planned for v0.2; use the layer-2 claim check"}
     verdict["schema"] = SCHEMA_VERSION
     _emit(verdict)
     return 1 if verdict["verdict"] == "FAIL" else 0
@@ -159,7 +157,7 @@ def main(argv=None) -> int:
     v.add_argument("--original", required=True)
     v.add_argument("--rewrite", required=True)
     v.add_argument("--lang", default=None)
-    v.add_argument("--deep", action="store_true", help="add semantic scoring (needs the [deep] extra)")
+    v.add_argument("--deep", action="store_true", help="semantic layer 3: not implemented yet (planned for v0.2)")
     v.set_defaults(fn=cmd_verify)
 
     p = sub.add_parser("pdf", help="extract text from a PDF, or build + verify a new PDF from Markdown/text")
@@ -182,7 +180,7 @@ def main(argv=None) -> int:
 
     d = sub.add_parser("doctor", help="check optional dependencies and print fix commands")
     d.add_argument("--files", action="store_true", help="check PDF/image dependencies")
-    d.add_argument("--deep", action="store_true", help="check semantic-scoring dependencies")
+    d.add_argument("--deep", action="store_true", help="explain the status of the semantic layer (planned for v0.2)")
     d.add_argument("--lang", default="", help="comma-separated languages to check fonts/OCR packs for")
     d.set_defaults(fn=cmd_doctor)
 

@@ -26,6 +26,8 @@ Known blind spots of layer 1 (so layer 2 must cover them): names at the start of
 
 Filler is not a claim: "It is important to note that" carries no fact. Dropping an obligation that was filler ("teams must delve into their workflows") is fine; dropping a real requirement ("the form must be signed by 5 May") is not.
 
-## Layer 3: `verify --deep` (optional)
+## Layer 3: semantic scoring (planned for v0.2, not available yet)
 
-Needs the `[deep]` extra (LaBSE similarity + multilingual NLI, CPU only, ~4-5 GB). If not installed it reports `skipped`: carry on with layers 1 + 2 and mention it only if the user asks for extra assurance.
+LaBSE similarity + multilingual NLI in both directions (CPU only, ~4-5 GB of models). Not shipped in v0.1:
+`verify --deep` reports `layer3.status: "not-implemented"`. Layers 1 + 2 are the meaning check; don't tell the
+user a semantic check ran.

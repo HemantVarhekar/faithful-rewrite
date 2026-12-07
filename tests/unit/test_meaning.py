@@ -74,3 +74,30 @@ def test_meaning_generated_traps_and_faithful():
     assert caught / len(traps) >= 0.97
     assert surfaced / len(traps) >= 0.99
     assert kept / len(faithful) >= 0.95
+
+
+# ---- Regression tests for the 2026-12-07 code review --------------------------------------------
+@pytest.mark.parametrize("orig,rew,lang", [
+    ("In 2024 15 teams joined.", "15 teams joined in 2024.", "en"),       # adjacent numbers stay separate
+    ("En 2024 15 equipos se unieron.", "15 equipos se unieron en 2024.", "es"),
+    ("Le budget est de 2 500 €.", "Budget : 2 500 €.", "fr"),             # French space grouping still parses
+    ("Ship [TODO: 3 items] today.", "Ship today. [TODO: 3 items]", "en"),  # placeholder in the original
+    ("The range was 2020-2024.", "From 2020 to 2024.", "en"),             # a range is not a negative number
+])
+def test_review_faithful_not_fail(orig, rew, lang):
+    assert v(orig, rew, lang).verdict != "FAIL"
+
+
+@pytest.mark.parametrize("orig,rew,lang", [
+    ("It was -5 C overnight.", "It was 5 C overnight.", "en"),            # sign flip
+    ("Growth was −3.5%.", "Growth was 3.5%.", "en"),                      # Unicode minus
+    ("Le solde est de -200 €.", "Le solde est de 200 €.", "fr"),
+])
+def test_review_sign_flip_fails(orig, rew, lang):
+    assert v(orig, rew, lang).verdict == "FAIL"
+
+
+def test_review_changed_numbers_pair_by_position():
+    res = v("We sold 12 apples and 9 pears.", "We sold 90 apples and 13 pears.", "en")
+    changed = [i for i in res.layer1["issues"] if i["problem"] == "changed"][0]
+    assert changed["items"] == ["12 → 90", "9 → 13"]

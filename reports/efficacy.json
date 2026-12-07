@@ -1,7 +1,7 @@
 {
  "generated_by": "python tools/eval.py --n 10000",
  "n_per_category": 10000,
- "seconds": 533.6,
+ "seconds": 1316.5,
  "results": [
   {
    "category": "script_detection",

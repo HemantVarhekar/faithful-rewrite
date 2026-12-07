@@ -28,8 +28,17 @@ def thresholds() -> Dict[str, float]:
 
 
 def threshold_for(content_type: str, lang: str) -> float:
+    """Calibrated threshold for this content type and language, most specific first.
+
+    Code is language-independent (calibrated as ``code:und``), so code inside an English Markdown file uses
+    the same threshold as a .py file. Plans and slides in a language without its own calibration fall back
+    to the English calibration of that type (their rules are mostly structural), then to the default."""
     t = thresholds()
-    for key in (f"{content_type}:{lang}", f"{content_type}:{lang.split('-')[0]}", f"{content_type}:*", "*"):
+    base = lang.split("-")[0]
+    keys = [f"{content_type}:{lang}", f"{content_type}:{base}", f"{content_type}:und", f"{content_type}:*"]
+    if content_type in ("plan", "slides"):
+        keys.append(f"{content_type}:en")
+    for key in keys + ["*"]:
         if key in t:
             return float(t[key])
     return DEFAULT_THRESHOLD

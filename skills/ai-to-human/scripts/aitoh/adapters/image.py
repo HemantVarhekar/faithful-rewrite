@@ -234,6 +234,7 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             measured = {}
             for weight in (400, 700):
                 page.set_content(_doc(ref, lang, color, weight, it.get("align", "left")))
+                page.evaluate("document.fonts.ready.then(() => true)")
                 size = page.evaluate(_FIT_JS, {"w": w, "h": h, "max": 400, "nowrap": True})
                 shot = page.locator("#t").screenshot(omit_background=True)
                 measured[weight] = (size, abs(_ink(shot) - it.get("ink", 0.15)))
@@ -257,6 +258,7 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             align = it.get("align", "left")
             best_w, ref_size = it["weight"], it["font_px"]
             page.set_content(_doc(it["text"], lang, color, best_w, align))
+            page.evaluate("document.fonts.ready.then(() => true)")
             # Keep the original size when the new text fits on one line in the free width to the right;
             # otherwise shrink (and wrap) inside the original box.
             room = max(w, it.get("max_w", w))

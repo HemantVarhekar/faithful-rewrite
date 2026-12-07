@@ -55,7 +55,7 @@ Run `python skills/ai-to-human/scripts/aitoh.py doctor --files` to see exactly w
 1. **Analyze**: content type, language and script, AI-style patterns (each rule cites its source), a score, and the facts that must not change. One script call, standard library only.
 2. **Decide**: if it already reads human, it says so and leaves it alone.
 3. **Rewrite**: Claude, guided by per-type and per-language references. Never invents facts; missing details become `[TODO]`s or questions.
-4. **Meaning check**: layer 1 (script) compares numbers in any script's digits, dates, names, links, quotes, negations and must/may; layer 2 (Claude) compares claims; layer 3 (optional) semantic models.
+4. **Meaning check**: layer 1 (script) compares numbers in any script's digits, dates, names, links, quotes, negations and must/may; layer 2 (Claude) compares claims. A semantic layer 3 is planned for v0.2.
 5. **Report**: rewrite, what changed, verdict, language tier.
 
 Details: [plan.md](plan.md) (what and why), [architecture.md](architecture.md) (how), [reference.md](reference.md) (sources).

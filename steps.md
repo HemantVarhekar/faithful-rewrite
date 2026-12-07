@@ -83,3 +83,12 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
 3. Native-speaker review for hi, mr, es, fr, pt, zh, ja (all "A-draft"); Japanese has no published source yet.
 
 **Not done (v0.2+):** writing slides back into .pptx; `verify --deep` (layer 3); tier-B phrase lists beyond English and Chinese (needs AI samples per language); PDF same-layout mode B.
+
+### 2026-12-07: code review fixes (8 findings, all fixed)
+- Meaning check: adjacent numbers no longer merge ("In 2024 15 teams"); a minus sign is now protected (−5 → 5 FAILs);
+  `[TODO]` placeholders are exempt on both sides; changed numbers pair by position in the text.
+- Code inside Markdown and plans in non-English languages now use the calibrated thresholds.
+- `verify --deep` and `doctor --deep` now say layer 3 is not implemented (planned for v0.2) instead of implying it works.
+- Lexicon match positions stay correct when lowercasing changes length ("İ"); PDF verify extracts once.
+- Chromium now waits for `document.fonts.ready` before printing or drawing (one intermittent Hindi PDF failure seen).
+- 13 regression tests added. Local CI green on Python 3.9 + 3.13; the 10k efficacy numbers are unchanged.

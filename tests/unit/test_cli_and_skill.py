@@ -81,3 +81,17 @@ def test_manifests_valid():
     for name in ("plugin.json", "marketplace.json"):
         data = json.loads((ROOT / ".claude-plugin" / name).read_text(encoding="utf-8"))
         assert data["name"] == "ai-to-human"
+
+
+def test_verify_deep_reports_not_implemented(tmp_path: Path):
+    a = tmp_path / "a.txt"
+    a.write_text("The budget is $2,500.", encoding="utf-8")
+    r = run("verify", "--deep", "--original", str(a), "--rewrite", str(a))
+    assert r.returncode == 0
+    assert json.loads(r.stdout)["layer3"]["status"] == "not-implemented"
+
+
+def test_doctor_deep_does_not_claim_ready():
+    data = json.loads(run("doctor", "--deep").stdout)
+    assert any("not implemented" in n for n in data["notes"])
+    assert not any(c["name"] in ("torch", "sentence-transformers") for c in data["checks"])

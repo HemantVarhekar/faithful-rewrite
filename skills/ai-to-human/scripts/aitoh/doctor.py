@@ -85,12 +85,10 @@ def run(files: bool = False, deep: bool = False, langs: List[str] = ()) -> Dict[
             _check("pdf-engine (playwright)", _module("playwright"),
                    _pip("playwright") + " && python -m playwright install chromium"),
         ]
+    notes: List[str] = []
     if deep:
-        checks += [
-            _check("torch", _module("torch"),
-                   _pip("torch --index-url https://download.pytorch.org/whl/cpu")),
-            _check("sentence-transformers", _module("sentence_transformers"), _pip("sentence-transformers")),
-            _check("transformers", _module("transformers"), _pip("transformers")),
-        ]
+        # Don't report "ready" for a layer that doesn't exist yet.
+        notes.append("verify --deep (semantic layer 3) is not implemented yet: planned for v0.2. Nothing to "
+                     "install; the meaning check runs layers 1 and 2.")
     ok = all(c["ok"] for c in checks)
-    return {"ok": ok, "platform": f"{platform.system()} {platform.release()}", "checks": checks}
+    return {"ok": ok, "platform": f"{platform.system()} {platform.release()}", "checks": checks, "notes": notes}

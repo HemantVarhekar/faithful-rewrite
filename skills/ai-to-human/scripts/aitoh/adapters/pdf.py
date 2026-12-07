@@ -175,6 +175,7 @@ def render_chromium(doc_html: str, out_path: str) -> None:
         browser = p.chromium.launch()
         page = browser.new_page()
         page.set_content(doc_html, wait_until="load")
+        page.evaluate("document.fonts.ready.then(() => true)")  # avoid printing before font fallback loads
         page.pdf(path=out_path, format="A4", print_background=True, prefer_css_page_size=True)
         browser.close()
 
@@ -226,7 +227,8 @@ def normalize_for_compare(s: str) -> str:
 
 
 def verify_pdf(pdf_path: str, source_md: str, lang: str) -> Dict[str, Any]:
-    got = extract(pdf_path)["text"]
+    extracted = extract(pdf_path)
+    got = extracted["text"]
     a, b = normalize_for_compare(source_md), normalize_for_compare(got)
     ratio = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a and b else 0.0
     script = dominant_script(source_md)[0]
@@ -237,7 +239,7 @@ def verify_pdf(pdf_path: str, source_md: str, lang: str) -> Dict[str, Any]:
     ok = ratio >= 0.97 and not lost_n and not added_n and not lost_u
     return {"status": "pass" if ok else "fail", "text_similarity": round(ratio, 4),
             "numbers_lost": lost_n, "numbers_added": added_n, "urls_lost": lost_u,
-            "pages": extract(pdf_path)["pages"]}
+            "pages": extracted["pages"]}
 
 
 def build(source_md: str, out_path: str, lang: Optional[str] = None, title: str = "",

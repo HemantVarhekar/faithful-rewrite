@@ -10,7 +10,7 @@ import re
 from typing import Any, Dict, List, Optional
 
 from .model import Verdict
-from .protect import extract, lang_entry, multiset_diff, strip_placeholders
+from .protect import extract, lang_entry, multiset_diff, ordered_diff, ordered_numbers, strip_placeholders
 from .scriptinfo import dominant_script, identify
 
 
@@ -23,14 +23,21 @@ def compare(original: str, rewrite: str, lang: Optional[str] = None,
     if not lang:
         lang = str(identify(original)["code"])
     script = dominant_script(original)[0]
+    # Placeholders are exempt on BOTH sides: a [TODO: …] already in the original is not a fact either.
+    original_clean, _ = strip_placeholders(original)
     rewrite_clean, n_placeholders = strip_placeholders(rewrite)
-    a = extract(original, lang, script)
+    a = extract(original_clean, lang, script)
     b = extract(rewrite_clean, lang, script)
     issues: List[Dict[str, Any]] = []
 
-    # Hard facts: anything lost or invented is a FAIL.
+    # Hard facts: anything lost or invented is a FAIL. Numbers are diffed in order of appearance so a
+    # "changed" pair matches old and new by position, not alphabetically.
     for kind in ("numbers", "dates", "urls", "emails", "code"):
-        lost, added = multiset_diff(getattr(a, kind), getattr(b, kind))
+        if kind == "numbers":
+            lost, added = ordered_diff(ordered_numbers(original_clean, lang, script),
+                                       ordered_numbers(rewrite_clean, lang, script))
+        else:
+            lost, added = multiset_diff(getattr(a, kind), getattr(b, kind))
         if lost and added:
             issues.append(_issue(kind, "changed", [f"{x} → {y}" for x, y in zip(lost, added)], "fail"))
             lost, added = lost[len(added):], added[len(lost):]
@@ -87,7 +94,7 @@ def compare(original: str, rewrite: str, lang: Optional[str] = None,
                 word = "fewer" if y < x else "more"
                 issues.append(_issue("modals", f"{word} {cls} modals", [f"{x} → {y}"], "review"))
 
-    layer3: Dict[str, Any] = {"status": "skipped", "hint": "install the [deep] extra for semantic scoring"}
+    layer3: Dict[str, Any] = {"status": "not-implemented", "hint": "semantic layer 3 is planned for v0.2"}
     if semantic is not None:
         layer3 = semantic.score(original, rewrite_clean, lang)
         if layer3.get("status") == "warn":

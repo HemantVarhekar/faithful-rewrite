@@ -31,8 +31,14 @@ _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 _CODE = re.compile(r"`([^`\n]+)`")
 _QUOTES = [re.compile(p) for p in (r"\"([^\"\n]{2,200})\"", r"“([^”\n]{2,200})”", r"«\s?([^»\n]{2,200}?)\s?»",
                                    r"「([^」\n]{1,200})」", r"『([^』\n]{1,200})』", r"„([^“\n]{2,200})“")]
-_NUM = re.compile(r"(?<![A-Za-z0-9_])(?<!\d[.,])([$€£₹¥]\s?)?(\d+(?:[.,   ]\d+)*)(\s?%|\s?(?:€|₹|元|円|percent|por ciento|"
-                  r"pour cent|por cento|प्रतिशत|टक्के))?(?![\d])", re.IGNORECASE)
+_UNIT = (r"(\s?%|\s?(?:€|₹|元|円|percent|por ciento|pour cent|por cento|प्रतिशत|टक्के))?(?![\d])")
+_SIGN = r"(?:(?<![A-Za-z0-9_])([-\u2212])(?=[$€£₹¥]?\d))?"
+# Grouping separators: "," and "." always; NBSP / narrow NBSP always; a plain space only in comma-decimal
+# languages (French "2 500") and only before exactly three digits, so "In 2024 15 teams" stays two numbers.
+_NUM = re.compile(_SIGN + r"(?<![A-Za-z0-9_])(?<!\d[.,])([$€£₹¥]\s?)?(\d+(?:[.,\u00a0\u202f]\d+)*)" + _UNIT,
+                  re.IGNORECASE)
+_NUM_SPACE_GROUPS = re.compile(_SIGN + r"(?<![A-Za-z0-9_])(?<!\d[.,])([$€£₹¥]\s?)?(\d{1,3}(?: \d{3})+(?:,\d+)?(?![\d.])"
+                               r"|\d+(?:[.,\u00a0\u202f]\d+)*)" + _UNIT, re.IGNORECASE)
 _CJK_COUNTERS = set("个個人年月日号號天次名项項件家元块塊米倍岁歲点點周週本台种種つ回円社枚分秒度割%％")
 _MONTHS = {
     "en": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
@@ -65,7 +71,7 @@ def lang_entry(lang: str) -> dict:
     return reg.get(lang) or reg.get(lang.split("-")[0]) or {}
 
 
-def _canon_number(cur: str, body: str, unit: str, lang: str) -> str:
+def _canon_number(sign: str, cur: str, body: str, unit: str, lang: str) -> str:
     base = lang.split("-")[0]
     s = body.replace(" ", " ").replace(" ", " ")
     if base in COMMA_DECIMAL:
@@ -79,7 +85,7 @@ def _canon_number(cur: str, body: str, unit: str, lang: str) -> str:
         pass
     unit = (unit or "").strip().lower()
     unit = "%" if unit in ("%", "percent", "por ciento", "pour cent", "por cento", "प्रतिशत", "टक्के") else unit
-    return f"{(cur or '').strip()}{s}{unit}"
+    return f"{'-' if sign else ''}{(cur or '').strip()}{s}{unit}"
 
 
 def _strip_spans(text: str) -> Tuple[str, List[str], List[str], List[str]]:
@@ -92,9 +98,11 @@ def _strip_spans(text: str) -> Tuple[str, List[str], List[str], List[str]]:
     return text, code, urls, emails
 
 
-def numbers(text: str, lang: str, script: str) -> List[str]:
+def numbers(text: str, lang: str, script: str, ordered: bool = False) -> List[str]:
+    """Canonical numbers in the text. Sorted by default; ``ordered=True`` keeps order of appearance."""
     norm = normalize_digits(text)
-    out = [_canon_number(m.group(1), m.group(2), m.group(3), lang) for m in _NUM.finditer(norm)]
+    rx = _NUM_SPACE_GROUPS if lang.split("-")[0] in COMMA_DECIMAL else _NUM
+    out = [_canon_number(m.group(1), m.group(2), m.group(3), m.group(4), lang) for m in rx.finditer(norm)]
     if script in ("Hani", "Jpan"):
         for m in CJK_NUMERAL_RE.finditer(text):
             run = m.group(0)
@@ -104,7 +112,7 @@ def numbers(text: str, lang: str, script: str) -> List[str]:
                 val = cjk_numeral_value(run)
                 if val is not None:
                     out.append(str(val) + ("%" if nxt in "%％" else ""))
-    return sorted(out)
+    return out if ordered else sorted(out)
 
 
 def months(text: str, lang: str) -> List[str]:
@@ -201,3 +209,25 @@ def strip_placeholders(text: str) -> Tuple[str, int]:
 def multiset_diff(a: List[str], b: List[str]) -> Tuple[List[str], List[str]]:
     ca, cb = Counter(a), Counter(b)
     return sorted((ca - cb).elements()), sorted((cb - ca).elements())
+
+
+def ordered_diff(a: List[str], b: List[str]) -> Tuple[List[str], List[str]]:
+    """Like multiset_diff, but keeps each side's order of appearance (so lost[i] pairs with added[i] by
+    position in the text, not alphabetically)."""
+    def minus(x: List[str], y: List[str]) -> List[str]:
+        left = Counter(y)
+        out = []
+        for item in x:
+            if left[item]:
+                left[item] -= 1
+            else:
+                out.append(item)
+        return out
+
+    return minus(a, b), minus(b, a)
+
+
+def ordered_numbers(text: str, lang: str, script: str) -> List[str]:
+    """Numbers in order of appearance, from the same text extract() reads (code, URLs, e-mails removed)."""
+    body, _, _, _ = _strip_spans(text)
+    return numbers(body, lang, script, ordered=True)
