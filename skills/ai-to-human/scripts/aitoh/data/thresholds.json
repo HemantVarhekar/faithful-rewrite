@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "target_fpr": 0.1,
+ "method": "per content type and language: smallest threshold with FPR <= target on a held-out calibration half of human text (tools/eval.py --calibrate)",
+ "thresholds": {
+  "code:und": 1.0,
+  "plan:en": 1.0,
+  "prose:en": 1.0,
+  "prose:es": 1.0,
+  "prose:fr": 1.0,
+  "prose:hi": 1.0,
+  "prose:ja": 1.0,
+  "prose:mr": 1.0,
+  "prose:pt": 1.0,
+  "prose:zh": 2.88
+ }
+}

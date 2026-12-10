@@ -1,0 +1,170 @@
+{
+ "schema": 1,
+ "description": "Hindi prose tells (draft tier A; patterns translated from English sources; CT² (R§8) is a detection benchmark, not a list of tells).",
+ "rules": [
+  {
+   "id": "hi.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "high",
+   "patterns": [
+    "एक एआई भाषा मॉडल के रूप में",
+    "एक भाषा मॉडल के रूप में",
+    "मुझे आशा है कि यह मदद करेगा",
+    "मुझे उम्मीद है कि यह उपयोगी होगा",
+    "बेझिझक पूछें",
+    "बेशक! यहाँ",
+    "बहुत अच्छा सवाल"
+   ],
+   "fix_hint": "चैटबॉट वाली भाषा हटाएँ।",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "hi.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "आज के तेज़-तर्रार दौर में",
+    "आज की तेज़ी से बदलती दुनिया में",
+    "आज की तेजी से बदलती दुनिया में",
+    "आज के डिजिटल युग में",
+    "आज के आधुनिक युग में",
+    "आज के समय में",
+    "वर्तमान समय में"
+   ],
+   "fix_hint": "सामान्य भूमिका हटाकर सीधे बात से शुरू करें।",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "hi.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "महत्वपूर्ण भूमिका निभाता है",
+    "महत्वपूर्ण भूमिका निभाती है",
+    "अहम भूमिका निभाता है",
+    "अहम भूमिका निभाती है",
+    "का प्रमाण है",
+    "का जीता-जागता उदाहरण",
+    "क्षमता को उजागर",
+    "पूरी क्षमता का लाभ",
+    "नई ऊँचाइयों",
+    "क्रांतिकारी बदलाव",
+    "सहज एकीकरण",
+    "मील का पत्थर"
+   ],
+   "fix_hint": "बढ़ा-चढ़ाकर कहने के बजाय बताएँ कि असल में क्या होता है।",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "hi.filler-hedge",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "low",
+   "patterns": [
+    "यह ध्यान रखना महत्वपूर्ण है कि",
+    "यह ध्यान देने योग्य है कि",
+    "यह उल्लेखनीय है कि",
+    "यह कहना गलत नहीं होगा",
+    "गहराई से जानें",
+    "गहराई में उतरें",
+    "विस्तृत श्रृंखला",
+    "विभिन्न पहलुओं"
+   ],
+   "fix_hint": "भराव वाले वाक्यांश हटाएँ।",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "hi.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "निष्कर्ष में",
+    "निष्कर्षतः",
+    "निष्कर्ष के तौर पर",
+    "संक्षेप में कहें तो",
+    "कुल मिलाकर",
+    "सारांश में"
+   ],
+   "fix_hint": "अंत में दोहराव न करें।",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "hi.sanskritized-register",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "low",
+   "patterns": [
+    "उपरोक्त",
+    "तत्पश्चात",
+    "अतः",
+    "एतद्द्वारा",
+    "सर्वविदित है"
+   ],
+   "fix_hint": "रोज़मर्रा की हिंदी में लिखें (यदि लेखक का स्वर औपचारिक नहीं है)।",
+   "source": "unsourced-heuristic (register mismatch, plan.md G4)"
+  },
+  {
+   "id": "hi.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "hi"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "न केवल [^।?!\\n]{1,50}?,? बल्कि"
+   ],
+   "fix_hint": "'न केवल… बल्कि' हटाकर सीधे कहें।",
+   "source": "R§4 dslop / R§1 (negative parallelisms), translated"
+  }
+ ]
+}

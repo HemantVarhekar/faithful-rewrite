@@ -1,0 +1,1 @@
+The migration may be done by 30 July 2026. It will cost $45,800. The team owns the cutover, and the database team has approved the rollback plan. Details: https://example.org/migrations.

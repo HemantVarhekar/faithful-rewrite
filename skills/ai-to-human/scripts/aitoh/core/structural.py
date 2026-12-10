@@ -214,6 +214,28 @@ _DEPENDENCY = re.compile(r"(parallel|concurrent|in parallel|depends on|dependenc
 _PHASE_DUR = re.compile(r"(phase|stage|fase|étape|चरण|टप्पा|阶段|フェーズ)[^\n]{0,40}?\(?\s*(\d+)\s*"
                         r"(weeks?|days?|months?|semanas?|semaines?|jours?|dias?|días|सप्ताह|दिन|आठवडे|"
                         r"周|天|个月|週間|日間|か月)", re.IGNORECASE)
+# The same phase written as a range: "Phase 1 (Weeks 1-4)", "Fase 2: semanas 5 a 8", "阶段一（第1-4周）".
+_RANGE_SEP = r"\s*(?:-|–|—|~|to|a|à|até|से|ते|至|到|〜|～)\s*"
+_PHASE_RANGE = re.compile(r"(phase|stage|fase|étape|चरण|टप्पा|阶段|フェーズ)[^\n]{0,40}?"
+                          r"(?:(weeks?|days?|months?|sprints?|semanas?|semaines?|jours?|dias?|días|mois|meses|"
+                          r"सप्ताह|दिन|आठवडे|आठवडा)\s*(\d+)" + _RANGE_SEP + r"(\d+)"
+                          r"|第?\s*(\d+)" + _RANGE_SEP + r"(\d+)\s*(周|天|个月|週|日|か月))", re.IGNORECASE)
+
+
+def _phase_durations(text: str) -> List[tuple]:
+    durs: List[tuple] = []
+    for line in _lines(text):
+        m = _PHASE_RANGE.search(line)
+        if m:  # a range wins: "第5-8周" is 4 weeks, not 8
+            if m.group(2):
+                unit, a, b = m.group(2).lower().rstrip("s"), int(m.group(3)), int(m.group(4))
+            else:
+                a, b, unit = int(m.group(5)), int(m.group(6)), m.group(7)
+            if b >= a:
+                durs.append((str(b - a + 1), unit))
+            continue
+        durs += [(d.group(2), d.group(3).lower().rstrip("s")) for d in _PHASE_DUR.finditer(line)]
+    return durs
 
 
 def _tasks(text: str) -> List[str]:
@@ -241,7 +263,7 @@ def plan_sequential_only(text: str, lang: str, script: str, min_tasks: int = 6) 
 
 def plan_uniform_phases(text: str, lang: str, script: str, min_phases: int = 3) -> Iterable[Hit]:
     """Every phase has the same duration (unsourced heuristic)."""
-    durs = [(m.group(2), m.group(3).lower().rstrip("s")) for m in _PHASE_DUR.finditer(text)]
+    durs = _phase_durations(text)
     if len(durs) >= min_phases and len(set(durs)) == 1:
         yield 1, (0, 0), f"{len(durs)} phases, all {durs[0][0]} {durs[0][1]}"
 

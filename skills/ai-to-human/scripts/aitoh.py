@@ -185,6 +185,9 @@ def main(argv=None) -> int:
     d.set_defaults(fn=cmd_doctor)
 
     args = ap.parse_args(argv)
+    out = getattr(args, "out", None)
+    if out:
+        Path(out).resolve().parent.mkdir(parents=True, exist_ok=True)
     try:
         return args.fn(args)
     except FileNotFoundError as e:

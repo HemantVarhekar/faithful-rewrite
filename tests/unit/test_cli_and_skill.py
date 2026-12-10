@@ -49,6 +49,14 @@ def test_missing_input_exit_2():
     assert run("analyze", "--in", "does-not-exist.txt").returncode == 2
 
 
+def test_out_parent_folder_is_created(tmp_path: Path):
+    src = tmp_path / "x.md"
+    src.write_text("# Hi\n\nShort note.", encoding="utf-8")
+    out = tmp_path / "new" / "deeper" / "x.pdf"
+    run("pdf", "build", "--in", str(src), "--out", str(out))
+    assert out.parent.is_dir()
+
+
 def test_doctor_runs():
     r = run("doctor")
     data = json.loads(r.stdout)
@@ -95,3 +103,13 @@ def test_doctor_deep_does_not_claim_ready():
     data = json.loads(run("doctor", "--deep").stdout)
     assert any("not implemented" in n for n in data["notes"])
     assert not any(c["name"] in ("torch", "sentence-transformers") for c in data["checks"])
+
+
+def test_nothing_under_skills_is_git_ignored():
+    """The skill must ship whole: a broad .gitignore pattern once hid aitoh/data/ from every commit."""
+    r = subprocess.run(["git", "ls-files", "--others", "--ignored", "--exclude-standard", "skills", ".claude-plugin"],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        return  # not a git checkout (e.g. an installed copy)
+    ignored = [p for p in r.stdout.splitlines() if "__pycache__" not in p and not p.endswith(".pyc")]
+    assert ignored == []

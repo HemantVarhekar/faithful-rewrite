@@ -1,0 +1,136 @@
+{
+ "schema": 1,
+ "description": "Marathi prose tells (draft tier A; patterns translated from English sources; no Marathi-specific source yet).",
+ "rules": [
+  {
+   "id": "mr.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "high",
+   "patterns": [
+    "एक भाषा मॉडेल म्हणून",
+    "एआय भाषा मॉडेल म्हणून",
+    "मला आशा आहे की हे उपयुक्त ठरेल",
+    "मला आशा आहे की याची मदत होईल",
+    "निःसंकोचपणे विचारा",
+    "नक्कीच! येथे"
+   ],
+   "fix_hint": "चॅटबॉटसारखी भाषा काढा.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "mr.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "आजच्या वेगवान जगात",
+    "आजच्या डिजिटल युगात",
+    "आजच्या आधुनिक युगात",
+    "सध्याच्या काळात",
+    "आजच्या झपाट्याने बदलणाऱ्या जगात"
+   ],
+   "fix_hint": "सामान्य सुरुवात काढून थेट मुद्द्यावर या.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "mr.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "महत्त्वाची भूमिका बजावते",
+    "महत्त्वाची भूमिका बजावतो",
+    "मोलाची भूमिका",
+    "याचा पुरावा आहे",
+    "क्षमतेचा पुरेपूर",
+    "नवी उंची",
+    "क्रांतिकारी बदल",
+    "मैलाचा दगड"
+   ],
+   "fix_hint": "अतिशयोक्ती टाळा; नेमके काय होते ते सांगा.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "mr.filler-hedge",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "low",
+   "patterns": [
+    "हे लक्षात घेणे महत्त्वाचे आहे की",
+    "हे नमूद करणे आवश्यक आहे",
+    "हे लक्षात घेण्यासारखे आहे",
+    "सखोल माहिती घेऊया",
+    "विविध पैलू"
+   ],
+   "fix_hint": "भरताड वाक्ये काढा.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "mr.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "निष्कर्ष म्हणून",
+    "थोडक्यात सांगायचे तर",
+    "एकूणच",
+    "सारांश"
+   ],
+   "fix_hint": "शेवटी पुनरावृत्ती टाळा.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "mr.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "mr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "केवळ [^।?!.\\n]{1,50}?नव्हे,? तर"
+   ],
+   "fix_hint": "'केवळ… नव्हे तर' टाळून थेट सांगा.",
+   "source": "R§4 dslop / R§1 (negative parallelisms), translated"
+  }
+ ]
+}

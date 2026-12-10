@@ -18,6 +18,12 @@ from typing import Dict, List, Tuple
 from .model import Protected
 from .scriptinfo import CJK_NUMERAL_RE, NO_SPACE_SCRIPTS, cjk_numeral_value, normalize_digits, split_sentences
 
+# Word boundary for spaced scripts. Devanagari letters and vowel signs count as part of a word, but the
+# danda (U+0964 ।, U+0965 ॥) is punctuation: a word that ends a Hindi or Marathi sentence must still match.
+_WORD_CHARS = r"\wऀ-ॣ०-९ॱ-ॿ"
+_WB_BEFORE = r"(?<![" + _WORD_CHARS + r"])"
+_WB_AFTER = r"(?![" + _WORD_CHARS + r"])"
+
 DATA = Path(__file__).resolve().parents[1] / "data" / "languages.json"
 COMMA_DECIMAL = {"es", "fr", "pt", "de", "it", "nl", "ru", "pl", "tr", "id", "vi", "ro", "cs", "sv", "da", "no",
                  "fi", "hu", "uk", "bg", "el", "sk", "hr", "sl", "lt", "lv", "et", "ca", "gl", "eu"}
@@ -98,13 +104,51 @@ def _strip_spans(text: str) -> Tuple[str, List[str], List[str], List[str]]:
     return text, code, urls, emails
 
 
+_CJK_MULT = {"十": 10, "百": 100, "千": 1000, "万": 10 ** 4, "萬": 10 ** 4, "亿": 10 ** 8, "億": 10 ** 8,
+             "兆": 10 ** 12}
+
+
+def _scale(canon: str, mult: int) -> str:
+    """Multiply the numeric part of a canonical number ("$1.5", "-120") and keep its prefix and suffix."""
+    m = re.search(r"\d+(?:\.\d+)?", canon)
+    if not m:
+        return canon
+    value = format((Decimal(m.group(0)) * mult).normalize(), "f")
+    return canon[:m.start()] + value + canon[m.end():]
+
+
 def numbers(text: str, lang: str, script: str, ordered: bool = False) -> List[str]:
     """Canonical numbers in the text. Sorted by default; ``ordered=True`` keeps order of appearance."""
-    norm = normalize_digits(text)
+    norm = normalize_digits(text)  # same length as text: digits are swapped one for one
     rx = _NUM_SPACE_GROUPS if lang.split("-")[0] in COMMA_DECIMAL else _NUM
-    out = [_canon_number(m.group(1), m.group(2), m.group(3), m.group(4), lang) for m in rx.finditer(norm)]
-    if script in ("Hani", "Jpan"):
+    cjk = script in ("Hani", "Jpan")
+    out: List[str] = []
+    consumed = set()
+    for m in rx.finditer(norm):
+        val = _canon_number(m.group(1), m.group(2), m.group(3), m.group(4), lang)
+        if cjk and not m.group(4):
+            # Arabic digits with a CJK multiplier are one number: 120万 = 1200000, 1.5亿 = 150000000, 3千万
+            j = m.end()
+            while j < len(norm) and j - m.end() < 2 and norm[j] in " \n\r\t":
+                j += 1  # PDF text can break a line between 120 and 万
+            k = j
+            while k < len(norm) and k - j < 3 and norm[k] in _CJK_MULT:
+                k += 1
+            if k > j and norm[j] != "十":
+                mult = 1
+                for ch in norm[j:k]:
+                    mult *= _CJK_MULT[ch]
+                val = _scale(val, mult)
+                while k < len(norm) and norm[k] in " \n\r\t" and k - j < 6:
+                    k += 1
+                if k < len(norm) and norm[k] in "元円":  # 120万元 keeps its currency, like 1,200,000元
+                    val += norm[k]
+                consumed.update(range(m.end(), k))
+        out.append(val)
+    if cjk:
         for m in CJK_NUMERAL_RE.finditer(text):
+            if m.start() in consumed:
+                continue  # the multiplier of a number read above, not a number of its own
             run = m.group(0)
             nxt = text[m.end():m.end() + 1]
             multi = len(run) >= 2 and (any(c in "十百千万萬亿億兆" for c in run) or len(set(run)) > 1 or len(run) >= 3)
@@ -123,7 +167,7 @@ def months(text: str, lang: str) -> List[str]:
     low = text.lower()
     out = []
     for name in names:
-        for m in re.finditer(r"(?<![\wऀ-ॿ])" + re.escape(name) + r"(?![\wऀ-ॿ])", low):
+        for m in re.finditer(_WB_BEFORE + re.escape(name) + _WB_AFTER, low):
             if name in _AMBIGUOUS_MONTHS:
                 around = normalize_digits(low[max(0, m.start() - 6):m.end() + 6])
                 if not re.search(r"\d", around):
@@ -164,7 +208,7 @@ def _count_terms(low: str, terms: List[str], spaced: bool, exclude: List[str]) -
             n += len(re.findall(r"(?<![\w])n['’](?=\w)", low))
             continue
         if spaced:
-            n += len(re.findall(r"(?<![\wऀ-ॿ])" + re.escape(t) + r"(?![\wऀ-ॿ])", low))
+            n += len(re.findall(_WB_BEFORE + re.escape(t) + _WB_AFTER, low))
         else:
             n += low.count(t)
     if not spaced and exclude:

@@ -1,0 +1,122 @@
+{
+ "schema": 1,
+ "description": "Japanese prose tells (draft tier A; NO Japanese source in reference.md (R§9 gap) - all unsourced heuristics).",
+ "rules": [
+  {
+   "id": "ja.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "ja"
+   ],
+   "severity": "high",
+   "patterns": [
+    "ai言語モデルとして",
+    "aiアシスタントとして",
+    "お役に立てれば幸いです",
+    "お役に立てば幸いです",
+    "もちろんです！以下",
+    "素晴らしい質問です",
+    "お気軽にお尋ねください"
+   ],
+   "fix_hint": "チャットボット風の表現を削除。",
+   "source": "unsourced-heuristic (R§1 pattern, translated)"
+  },
+  {
+   "id": "ja.seo-blog-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "ja"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "いかがでしたか",
+    "いかがでしたでしょうか",
+    "ぜひ参考にしてください",
+    "ぜひ参考にしてみてください",
+    "詳しく見ていきましょう",
+    "徹底解説",
+    "について解説します"
+   ],
+   "fix_hint": "ブログ定型文を削り、内容で締める。",
+   "source": "unsourced-heuristic"
+  },
+  {
+   "id": "ja.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "ja"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "今日の急速に変化する",
+    "デジタル時代において",
+    "現代社会において",
+    "近年、",
+    "急速に発展する"
+   ],
+   "fix_hint": "前置きを削り、要点から始める。",
+   "source": "unsourced-heuristic (R§1 pattern, translated)"
+  },
+  {
+   "id": "ja.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "ja"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "重要な役割を果たしています",
+    "重要な役割を担っています",
+    "不可欠です",
+    "欠かせません",
+    "シームレス",
+    "包括的な",
+    "革新的な",
+    "可能性を最大限に引き出す"
+   ],
+   "fix_hint": "誇張を避け、具体的に書く。",
+   "source": "unsourced-heuristic (R§1 pattern, translated)"
+  },
+  {
+   "id": "ja.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "ja"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "まとめると",
+    "結論として",
+    "総じて",
+    "要するに",
+    "以上のように"
+   ],
+   "fix_hint": "最後に繰り返さない。",
+   "source": "unsourced-heuristic (R§1 pattern, translated)"
+  }
+ ]
+}

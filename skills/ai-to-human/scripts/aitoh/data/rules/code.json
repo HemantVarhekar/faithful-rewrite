@@ -1,0 +1,181 @@
+{
+ "schema": 1,
+ "description": "Code tells (G1). The rewrite may only change comments/docstrings; behaviour-related rules are flag_only.",
+ "rules": [
+  {
+   "id": "code.ai-attribution",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "high",
+   "patterns": [
+    "(?:#|//|--|/\\*|\\*|<!--)[^\\n]*\\b(?:generated|written|created|produced|suggested)\\s+(?:by|with|using)\\s+(?:chat\\s?gpt|gpt-?\\d?|openai|copilot|github copilot|claude|gemini|bard|an? ai|ai assistant|llm)\\b"
+   ],
+   "fix_hint": "Remove the AI-attribution comment, and tell the user it was there.",
+   "source": "R§5 arXiv 2406.19544 (self-admitted AI code)",
+   "flag_only": false
+  },
+  {
+   "id": "code.hedging-comment",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "(?:#|//|--|/\\*|\\*|<!--)[^\\n]*\\b(?:you (?:may|might) (?:want|need) to|might need to|may need to|adjust (?:this|as needed|accordingly)|replace (?:this|with your)|modify as needed|customi[sz]e as needed|in a real(?:-world)? (?:application|scenario|implementation|project)|for production use|this is a (?:simple|basic) (?:example|implementation)|for demonstration purposes|placeholder (?:implementation|logic))"
+   ],
+   "fix_hint": "Turn it into a concrete TODO with what/why, or delete it.",
+   "source": "R§5 DEV 1k-star scan (hedging language in comments)",
+   "flag_only": false
+  },
+  {
+   "id": "code.step-comments",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "(?:#|//|--|/\\*|\\*|<!--)\\s*step\\s*\\d+\\s*[:.)-]"
+   ],
+   "fix_hint": "Drop 'Step N' comments; if the steps matter, make them well-named functions.",
+   "source": "R§5 DEV 1k-star scan (numbered step comments)",
+   "flag_only": false
+  },
+  {
+   "id": "code.placeholder-secret",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "low",
+   "patterns": [
+    "(?i)[\"'](?:your[_-]?api[_-]?key(?:[_-]?here)?|your[_-]?token(?:[_-]?here)?|your[_-]?password|<your[_ -][a-z _-]+>|sk-x{4,})[\"']"
+   ],
+   "fix_hint": "Read secrets from configuration or the environment instead of a placeholder string.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "code.emoji-in-output",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "(?:print|console\\.log|log(?:ger)?\\.(?:info|debug|warning|error)|echo)\\s*\\(?[^\\n]*[\\u2705\\u274C\\u26A0\\U0001F680\\U0001F389\\U0001F4CA\\U0001F527\\U0001F50D\\U0001F4A1]"
+   ],
+   "fix_hint": "Remove decorative emoji from log and print messages.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "code.boilerplate-docstring",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "low",
+   "patterns": [
+    "(?:\"\"\"|''')\\s*(?:this (?:function|method|class) (?:is used to|will|is responsible for|serves to)|a (?:simple|helper) function (?:to|that))"
+   ],
+   "fix_hint": "Start the docstring with what it returns or does, in the imperative; drop 'This function…'.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "code.swallowed-exception",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "flag_only": true,
+   "patterns": [
+    "except(?:\\s+Exception)?(?:\\s+as\\s+\\w+)?\\s*:\\s*(?:\\n\\s*)?pass\\b",
+    "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}"
+   ],
+   "fix_hint": "FLAG ONLY - changing this changes behaviour. Ask the user whether the error should be handled or logged.",
+   "source": "unsourced-heuristic (over-defensive code)"
+  },
+  {
+   "id": "code.generic-names",
+   "kind": "regex",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "low",
+   "flag_only": true,
+   "patterns": [
+    "\\b(?:def|function|func|fn)\\s+(?:process_data|handle_data|do_something|my_function|helper_function|helper|perform_operation|execute_task)\\b"
+   ],
+   "fix_hint": "FLAG ONLY - suggest a specific name; rename only with consent.",
+   "source": "unsourced-heuristic"
+  },
+  {
+   "id": "code.comment-restates-code",
+   "kind": "structural",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "params": {
+    "check": "comment_restates_code",
+    "min_overlap": 0.6,
+    "min_words": 2
+   },
+   "fix_hint": "Delete it, or replace with why the line exists.",
+   "source": "R§5 DEV, Level Up (comments narrating the obvious)",
+   "flag_only": false
+  },
+  {
+   "id": "code.comment-ratio",
+   "kind": "structural",
+   "applies_to": [
+    "code"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "params": {
+    "check": "comment_ratio",
+    "max_ratio": 0.5,
+    "min_lines": 8
+   },
+   "fix_hint": "Keep comments that explain why; remove the ones that repeat the code.",
+   "source": "R§5 Whodunit; R§5 DEV (over-commenting)",
+   "flag_only": false
+  }
+ ]
+}

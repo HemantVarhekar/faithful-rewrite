@@ -1,0 +1,157 @@
+{
+ "schema": 1,
+ "description": "French prose tells (draft tier A; patterns translated from English sources).",
+ "rules": [
+  {
+   "id": "fr.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "high",
+   "patterns": [
+    "en tant que modèle de langage",
+    "en tant qu'intelligence artificielle",
+    "j'espère que cela vous aide",
+    "j'espère que cela vous aidera",
+    "bien sûr ! voici",
+    "excellente question",
+    "n'hésitez pas à me demander",
+    "je serais ravi de vous aider"
+   ],
+   "fix_hint": "Supprimez le ton de chatbot.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "fr.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "dans le monde d'aujourd'hui",
+    "dans le monde actuel",
+    "à l'ère du numérique",
+    "à l'ère numérique",
+    "dans un monde en constante évolution",
+    "en constante évolution",
+    "aujourd'hui plus que jamais",
+    "dans un contexte où"
+   ],
+   "fix_hint": "Supprimez l'introduction générique.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "fr.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "joue un rôle crucial",
+    "joue un rôle essentiel",
+    "joue un rôle clé",
+    "joue un rôle primordial",
+    "témoigne de",
+    "un témoignage de",
+    "riche tapisserie",
+    "libérer le potentiel",
+    "exploiter tout le potentiel",
+    "exploiter le potentiel",
+    "ouvrir la voie",
+    "à la pointe de",
+    "intégration transparente",
+    "révolutionner la façon",
+    "changer la donne"
+   ],
+   "fix_hint": "Dites ce que ça fait, sans emphase.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "fr.filler-hedge",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "low",
+   "patterns": [
+    "il est important de noter que",
+    "il convient de noter que",
+    "il convient de souligner",
+    "il est essentiel de",
+    "il est crucial de",
+    "force est de constater",
+    "une large gamme de",
+    "en termes de",
+    "plonger dans",
+    "se plonger dans",
+    "explorer en profondeur"
+   ],
+   "fix_hint": "Supprimez le remplissage.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "fr.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "en conclusion",
+    "en résumé",
+    "pour conclure",
+    "en somme",
+    "en définitive",
+    "pour résumer"
+   ],
+   "fix_hint": "Terminez sur la dernière idée réelle.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "fr.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "fr"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "\\bnon seulement [^.;!?\\n]{1,50}?,? mais (?:aussi|également) ",
+    "\\bce n'est pas (?:seulement |juste )?[^.;!?\\n]{1,40}[,;—–-]+ ?c'est\\b"
+   ],
+   "fix_hint": "Supprimez la tournure 'non seulement X mais Y'.",
+   "source": "R§4 dslop / R§1 (negative parallelisms), translated"
+  }
+ ]
+}

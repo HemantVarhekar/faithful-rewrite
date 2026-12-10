@@ -1,0 +1,787 @@
+[
+ {
+  "category": "ai-prose-en-GB",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 94.8,
+  "top_rules": [
+   [
+    "en.summary-closer",
+    1000
+   ],
+   [
+    "generic.sentence-uniformity",
+    1000
+   ],
+   [
+    "en.excess-vocabulary",
+    918
+   ],
+   [
+    "generic.connector-stacking",
+    589
+   ],
+   [
+    "en.inflated-significance",
+    547
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-en-US",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 88.7,
+  "top_rules": [
+   [
+    "en.summary-closer",
+    1000
+   ],
+   [
+    "generic.sentence-uniformity",
+    1000
+   ],
+   [
+    "en.excess-vocabulary",
+    912
+   ],
+   [
+    "generic.connector-stacking",
+    585
+   ],
+   [
+    "en.inflated-significance",
+    539
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-en-hc3",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 67.5,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "en.mined-strong",
+    560
+   ],
+   [
+    "en.filler-hedge",
+    269
+   ],
+   [
+    "generic.sentence-uniformity",
+    167
+   ],
+   [
+    "en.summary-closer",
+    160
+   ],
+   [
+    "en.mined",
+    156
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-es",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "es.summary-closer",
+    1000
+   ],
+   [
+    "generic.sentence-uniformity",
+    1000
+   ],
+   [
+    "generic.connector-stacking",
+    770
+   ],
+   [
+    "es.inflated-significance",
+    578
+   ],
+   [
+    "es.filler-hedge",
+    578
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-fr",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "fr.summary-closer",
+    1000
+   ],
+   [
+    "generic.sentence-uniformity",
+    1000
+   ],
+   [
+    "generic.connector-stacking",
+    876
+   ],
+   [
+    "fr.stock-opener",
+    754
+   ],
+   [
+    "fr.filler-hedge",
+    624
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-hi",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 98.8,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    963
+   ],
+   [
+    "hi.filler-hedge",
+    485
+   ],
+   [
+    "hi.stock-opener",
+    386
+   ],
+   [
+    "hi.contrast-framing",
+    376
+   ],
+   [
+    "generic.connector-stacking",
+    89
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-ja",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    989
+   ],
+   [
+    "generic.connector-stacking",
+    662
+   ],
+   [
+    "ja.summary-closer",
+    662
+   ],
+   [
+    "ja.inflated-significance",
+    629
+   ],
+   [
+    "ja.stock-opener",
+    259
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-mr",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 97.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    913
+   ],
+   [
+    "mr.stock-opener",
+    528
+   ],
+   [
+    "generic.connector-stacking",
+    521
+   ],
+   [
+    "mr.inflated-significance",
+    278
+   ],
+   [
+    "mr.filler-hedge",
+    237
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-pt",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    990
+   ],
+   [
+    "pt.stock-opener",
+    758
+   ],
+   [
+    "pt.summary-closer",
+    653
+   ],
+   [
+    "generic.connector-stacking",
+    650
+   ],
+   [
+    "pt.inflated-significance",
+    626
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-zh",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.connector-stacking",
+    1000
+   ],
+   [
+    "generic.sentence-uniformity",
+    767
+   ],
+   [
+    "zh.stock-connector",
+    761
+   ],
+   [
+    "zh.contrast-framing",
+    627
+   ],
+   [
+    "zh.mined",
+    614
+   ]
+  ]
+ },
+ {
+  "category": "ai-prose-zh-hc3",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 74.9,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 95.7,
+  "top_rules": [
+   [
+    "zh.mined-strong",
+    699
+   ],
+   [
+    "zh.mined",
+    549
+   ],
+   [
+    "generic.sentence-uniformity",
+    163
+   ],
+   [
+    "zh.stock-connector",
+    89
+   ],
+   [
+    "generic.connector-stacking",
+    19
+   ]
+  ]
+ },
+ {
+  "category": "code-ai",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "code.ai-attribution",
+    474
+   ],
+   [
+    "code.boilerplate-docstring",
+    448
+   ],
+   [
+    "code.swallowed-exception",
+    425
+   ],
+   [
+    "code.emoji-in-output",
+    421
+   ],
+   [
+    "code.hedging-comment",
+    413
+   ]
+  ]
+ },
+ {
+  "category": "code-human",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 96.0,
+  "type_correct_pct": 95.1,
+  "top_rules": [
+   [
+    "code.comment-ratio",
+    36
+   ],
+   [
+    "code.comment-restates-code",
+    19
+   ],
+   [
+    "en.filler-hedge",
+    3
+   ],
+   [
+    "code.swallowed-exception",
+    3
+   ],
+   [
+    "generic.sentence-uniformity",
+    1
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-en",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 95.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 99.9,
+  "top_rules": [
+   [
+    "en.filler-hedge",
+    45
+   ],
+   [
+    "generic.triplet-lists",
+    22
+   ],
+   [
+    "generic.sentence-uniformity",
+    16
+   ],
+   [
+    "en.excess-vocabulary",
+    12
+   ],
+   [
+    "en.mined-strong",
+    10
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-es",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 98.0,
+  "type_correct_pct": 99.8,
+  "language_correct_pct": 99.6,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    11
+   ],
+   [
+    "generic.triplet-lists",
+    6
+   ],
+   [
+    "es.contrast-framing",
+    4
+   ],
+   [
+    "generic.em-dash-density",
+    4
+   ],
+   [
+    "es.filler-hedge",
+    3
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-fr",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 97.6,
+  "type_correct_pct": 97.7,
+  "language_correct_pct": 98.8,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    23
+   ],
+   [
+    "generic.triplet-lists",
+    9
+   ],
+   [
+    "fr.filler-hedge",
+    1
+   ],
+   [
+    "generic.em-dash-density",
+    1
+   ],
+   [
+    "fr.contrast-framing",
+    1
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-hi",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 98.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 99.8,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    27
+   ],
+   [
+    "hi.sanskritized-register",
+    4
+   ],
+   [
+    "hi.summary-closer",
+    4
+   ],
+   [
+    "hi.stock-opener",
+    3
+   ],
+   [
+    "hi.contrast-framing",
+    3
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-ja",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 94.1,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    59
+   ],
+   [
+    "ja.summary-closer",
+    1
+   ],
+   [
+    "ja.stock-opener",
+    1
+   ],
+   [
+    "generic.em-dash-density",
+    1
+   ],
+   [
+    "ja.inflated-significance",
+    1
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-mr",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 97.5,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 99.6,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    30
+   ],
+   [
+    "mr.inflated-significance",
+    2
+   ],
+   [
+    "generic.connector-stacking",
+    1
+   ],
+   [
+    "mr.summary-closer",
+    1
+   ],
+   [
+    "mr.contrast-framing",
+    1
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-pt",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 96.8,
+  "type_correct_pct": 99.9,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "generic.sentence-uniformity",
+    25
+   ],
+   [
+    "generic.triplet-lists",
+    23
+   ],
+   [
+    "generic.em-dash-density",
+    7
+   ],
+   [
+    "pt.filler-hedge",
+    3
+   ],
+   [
+    "pt.inflated-significance",
+    2
+   ]
+  ]
+ },
+ {
+  "category": "human-prose-zh",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 95.3,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 98.1,
+  "top_rules": [
+   [
+    "zh.mined",
+    154
+   ],
+   [
+    "zh.mined-strong",
+    59
+   ],
+   [
+    "zh.contrast-framing",
+    22
+   ],
+   [
+    "generic.sentence-uniformity",
+    10
+   ],
+   [
+    "zh.translationese",
+    7
+   ]
+  ]
+ },
+ {
+  "category": "image",
+  "n": 1000,
+  "expected": "pass",
+  "metric": "rewritten image passes the re-read check (pass or check-numbers)",
+  "score_pct": 99.8,
+  "strict_pass_pct": 58.8,
+  "ocr_line_read_pct": 95.9,
+  "ocr_missed_line_pct": 0.0,
+  "by_lang_pct": {
+   "en": 100.0,
+   "es": 100.0,
+   "fr": 100.0,
+   "hi": 100.0,
+   "ja": 100.0,
+   "mr": 100.0,
+   "pt": 100.0,
+   "zh": 98.4
+  }
+ },
+ {
+  "category": "meaning-broken",
+  "n": 1000,
+  "expected": "FAIL",
+  "metric": "broken rewrite FAILs",
+  "score_pct": 98.2,
+  "surfaced_pct": 100.0,
+  "by_kind": {
+   "entity_drop": 100.0,
+   "modal_swap": 100.0,
+   "month_change": 100.0,
+   "negation_drop": 87.5,
+   "number_change": 100.0,
+   "number_drop": 100.0,
+   "url_change": 100.0
+  }
+ },
+ {
+  "category": "meaning-faithful",
+  "n": 1000,
+  "expected": "PASS",
+  "metric": "faithful rewrite not FAILed",
+  "score_pct": 100.0,
+  "clean_pass_pct": 95.8
+ },
+ {
+  "category": "pdf",
+  "n": 1000,
+  "expected": "pass",
+  "metric": "text read back matches the source",
+  "score_pct": 100.0,
+  "numbers_ok_pct": 100.0,
+  "flagged_pct": 93.5,
+  "min_similarity": 0.9983,
+  "by_lang_pct": {
+   "en": 100.0,
+   "es": 100.0,
+   "fr": 100.0,
+   "hi": 100.0,
+   "ja": 100.0,
+   "mr": 100.0,
+   "pt": 100.0,
+   "zh": 100.0
+  }
+ },
+ {
+  "category": "plan-ai",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 91.0,
+  "top_rules": [
+   [
+    "plan.missing-dates",
+    1000
+   ],
+   [
+    "plan.missing-owner",
+    1000
+   ],
+   [
+    "plan.uniform-phases",
+    1000
+   ],
+   [
+    "plan.generic-action",
+    910
+   ],
+   [
+    "plan.generic-risk",
+    910
+   ]
+  ]
+ },
+ {
+  "category": "plan-human",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 94.3,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "plan.sequential-only",
+    118
+   ]
+  ]
+ },
+ {
+  "category": "slides-ai",
+  "n": 1000,
+  "expected": "rewrite",
+  "metric": "flagged for rewrite",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": [
+   [
+    "en.excess-vocabulary",
+    1000
+   ]
+  ]
+ },
+ {
+  "category": "slides-human",
+  "n": 1000,
+  "expected": "keep",
+  "metric": "left alone (not flagged)",
+  "score_pct": 100.0,
+  "type_correct_pct": 100.0,
+  "language_correct_pct": 100.0,
+  "top_rules": []
+ }
+]

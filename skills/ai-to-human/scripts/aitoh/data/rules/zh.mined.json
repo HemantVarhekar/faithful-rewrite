@@ -1,0 +1,98 @@
+{
+ "schema": 1,
+ "description": "Mined phrases (tier-B method). Generated; do not edit.",
+ "rules": [
+  {
+   "id": "zh.mined-strong",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "望这些",
+    "您可",
+    "议您",
+    "果您",
+    "可以帮助",
+    "一种常",
+    "可以尝试",
+    "这可能会",
+    "询医生",
+    "咨询医",
+    "以尝试以",
+    "种常见的",
+    "总的来",
+    "试使用",
+    "尝试使",
+    "我无法",
+    "以帮助你",
+    "能需要",
+    "可能需",
+    "的来说",
+    "我可以告",
+    "这些建",
+    "并使用",
+    "医生或",
+    "能会导致",
+    "可能会导",
+    "你可以考",
+    "并确",
+    "求帮助",
+    "议能",
+    "为您提供",
+    "寻求帮",
+    "能会有所",
+    "帮助您",
+    "您需",
+    "此外",
+    "定是否",
+    "有许多",
+    "您在",
+    "能会对",
+    "能是由",
+    "能会使",
+    "会有所不",
+    "下步骤",
+    "尝试以下",
+    "以下步",
+    "某些情况",
+    "为我是一",
+    "是一个计",
+    "确保",
+    "常用于",
+    "这些信息",
+    "可能会有",
+    "希望这",
+    "可以告诉",
+    "提供有关"
+   ],
+   "flag_only": false,
+   "fix_hint": "Stock chatbot phrasing: say it plainly or cut it.",
+   "source": "R§4 slop-forensics method applied to HC3 (zh) development split: 4797 AI vs 5369 human answers; document-frequency ratio >= 8, df >= 1% (tools/mine_phrases.py)"
+  },
+  {
+   "id": "zh.mined",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "low",
+   "patterns": [
+    "通常",
+    "是一种",
+    "例如",
+    "它可"
+   ],
+   "flag_only": false,
+   "fix_hint": "Phrase far more common in AI answers than human ones: rephrase or cut.",
+   "source": "R§4 slop-forensics method applied to HC3 (zh) development split: 4797 AI vs 5369 human answers; document-frequency ratio >= 8, df >= 1% (tools/mine_phrases.py)"
+  }
+ ]
+}

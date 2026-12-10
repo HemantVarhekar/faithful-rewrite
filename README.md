@@ -50,6 +50,24 @@ The core needs only Python 3.9+. Optional extras:
 
 Run `python skills/ai-to-human/scripts/aitoh.py doctor --files` to see exactly what's missing and the command to fix it.
 
+Sample files to try it on, with the result to expect for each: [samples/TRY-IT.md](samples/TRY-IT.md).
+
+### Always-on mode (optional, Claude Code only)
+
+A skill runs when Claude decides your request needs it. To apply the rules to every reply, add two things:
+
+1. **Writing rules** in your user-level `~/.claude/CLAUDE.md`. Copy [always-on-rules.md](skills/ai-to-human/references/always-on-rules.md) into it. Claude then writes that way from the first draft.
+2. **A Stop hook** that checks each finished reply with the stdlib analyzer (about 0.4 s). If the prose shows two or more writing tells over the threshold, Claude gets the findings and rewrites that reply once. It never asks twice in a row, skips code blocks, tables and replies under 60 words, ignores plan-structure rules (a bulleted reply is not a project plan), and lets the reply through on any error. Add to `~/.claude/settings.json`:
+
+```json
+"hooks": {
+  "Stop": [{ "hooks": [{ "type": "command", "timeout": 20,
+    "command": "python -I \"<home>/.claude/skills/ai-to-human/scripts/stop_hook.py\"" }] }]
+}
+```
+
+Use the path where the skill is installed. `AITOH_STOP_HOOK=report` only shows the score; `AITOH_STOP_HOOK=off` turns it off. Measured on the local sample set: it sends back 59 % of real ChatGPT English answers and 78 % of Chinese ones, and 1.3 % / 3.7 % of human English / Chinese text. On 33 real Claude Code replies from one long working session it sent back none. Claude.ai chat has no hooks: paste the rules into your profile preferences instead.
+
 ## How it works
 
 1. **Analyze**: content type, language and script, AI-style patterns (each rule cites its source), a score, and the facts that must not change. One script call, standard library only.
@@ -94,7 +112,8 @@ How to read the detection rows: the goal is deciding *whether a rewrite is worth
 - Style patterns are evidence, not proof of authorship. Human writers can trigger them, especially in formal registers.
 - Tier-A-draft languages are unreviewed; Japanese has no published source for AI tells yet.
 - The meaning check's layer 1 can't see negation built into verbs (Japanese, Tamil, Turkish…) or names at the start of a sentence; layer 2 (Claude's claim check) covers those.
-- Image editing suits slides, screenshots and posters, not stylized, handwritten or photographed text. OCR misreads numbers, so Claude cross-checks them.
+- Image editing suits slides, screenshots and posters, not stylized, handwritten or photographed text. OCR misreads numbers, so Claude cross-checks them. The re-read check forgives known OCR mix-ups (O for 0, ₹ read as २) and re-reads number lines at 2× size; a number it still can't read back gives `check-numbers`, which means "look at the preview", not "wrong".
+- When a line in the image wraps, its next line is replaced with it, and any old text OCR still finds after the edit fails the check.
 - New PDFs are clean re-layouts of the rewritten text, not pixel copies of the original design.
 - Video and audio are out of scope.
 
@@ -105,6 +124,8 @@ python tools/fetch_data.py        # public test data (Tatoeba, HC3, Wikipedia, s
 python -m pytest -q               # unit + golden tests (AITOH_SLOW=1 adds OCR end-to-end)
 python tools/eval.py              # efficacy report, 10k cases per category
 python tools/ci.py                # everything CI runs, locally
+python tools/make_bulk_samples.py # 1,000 local samples per category into samples/bulk/ (gitignored)
+python tools/run_bulk_samples.py  # % per category -> reports/bulk-samples.md (--images adds the slow OCR set)
 ```
 
 CI: [.github/workflows/ci.yml](.github/workflows/ci.yml) (lint · 3 OS × Python 3.9/3.13 · efficacy gates · benchmark).

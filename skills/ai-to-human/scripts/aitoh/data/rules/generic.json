@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "description": "Language-independent structural rules (tier C baseline). See plan.md §3 G4 'Rules for every language'.",
+ "rules": [
+  {
+   "id": "generic.sentence-uniformity",
+   "kind": "structural", "applies_to": ["prose"], "languages": ["*"], "severity": "medium",
+   "params": {"check": "sentence_uniformity", "min_sentences": 6, "max_cv": 0.25},
+   "fix_hint": "Vary rhythm: combine two short sentences, split a long one, let one line be very short.",
+   "source": "R§9 CSSN (even sentence lengths); R§4 dslop (uniform rhythm)"
+  },
+  {
+   "id": "generic.connector-stacking",
+   "kind": "structural", "applies_to": ["prose", "plan", "slides"], "languages": ["*"], "severity": "medium",
+   "params": {"check": "connector_stacking", "min_sentences": 5, "min_ratio": 0.3, "connectors": {
+     "en": ["moreover", "furthermore", "additionally", "in addition", "firstly", "secondly", "lastly", "finally,", "overall", "in conclusion", "ultimately", "importantly", "notably", "consequently", "thus,", "hence,"],
+     "es": ["además", "asimismo", "por otro lado", "en primer lugar", "en segundo lugar", "finalmente", "en conclusión", "en resumen", "por lo tanto", "cabe destacar"],
+     "fr": ["de plus", "en outre", "par ailleurs", "premièrement", "deuxièmement", "enfin", "en conclusion", "en résumé", "ainsi,", "de ce fait"],
+     "pt": ["além disso", "ademais", "por outro lado", "em primeiro lugar", "em segundo lugar", "finalmente", "em conclusão", "em resumo", "portanto", "dessa forma"],
+     "hi": ["इसके अलावा", "इसके अतिरिक्त", "साथ ही", "सबसे पहले", "दूसरा", "अंत में", "निष्कर्षतः", "संक्षेप में", "कुल मिलाकर", "अतः", "इसलिए"],
+     "mr": ["याशिवाय", "त्याचबरोबर", "तसेच", "सर्वप्रथम", "दुसरे", "शेवटी", "थोडक्यात", "एकूणच", "म्हणूनच", "त्यामुळे"],
+     "zh": ["首先", "其次", "再次", "最后", "此外", "另外", "总之", "总而言之", "综上所述", "因此", "与此同时"],
+     "ja": ["まず", "次に", "さらに", "また、", "加えて", "最後に", "まとめると", "つまり", "したがって", "総じて"]
+   }},
+   "fix_hint": "Drop most connectors; let the logic carry the link. Keep one only where the contrast or order matters.",
+   "source": "R§9 CSSN (首先/其次/总之 stacking); R§1 (transition overuse), translated pattern"
+  },
+  {
+   "id": "generic.em-dash-density",
+   "kind": "structural", "applies_to": ["prose", "slides"], "languages": ["*"], "severity": "low",
+   "params": {"check": "em_dash_density", "max_per_100": 1.0, "min_count": 3},
+   "fix_hint": "Replace most em-dashes with a comma, colon, full stop or brackets.",
+   "source": "R§9 Claude Code HQ (em-dash chains); R§4 dslop"
+  },
+  {
+   "id": "generic.triplet-lists",
+   "kind": "structural", "applies_to": ["prose", "slides"], "languages": ["en", "es", "fr", "pt", "hi", "mr"], "severity": "low",
+   "params": {"check": "triplet_lists", "min_count": 3, "per_words": 250},
+   "fix_hint": "Break the pattern of threes: use two items, or four, or one strong one.",
+   "source": "unsourced-heuristic"
+  },
+  {
+   "id": "generic.bold-lead-bullets",
+   "kind": "structural", "applies_to": ["prose", "plan", "slides"], "languages": ["*"], "severity": "medium",
+   "params": {"check": "bold_lead_bullets", "min_count": 3},
+   "fix_hint": "Write the bullets as plain sentences, or drop the bold labels where the sentence says it already.",
+   "source": "R§1 (formatting signs: bold inline headers)"
+  },
+  {
+   "id": "generic.emoji-bullets",
+   "kind": "structural", "applies_to": ["prose", "plan", "slides"], "languages": ["*"], "severity": "medium",
+   "params": {"check": "emoji_bullets", "min_count": 2},
+   "fix_hint": "Remove decorative emoji from headings and bullets.",
+   "source": "R§1 (formatting signs: emoji in headings/bullets)"
+  },
+  {
+   "id": "generic.paragraph-uniformity",
+   "kind": "structural", "applies_to": ["prose"], "languages": ["*"], "severity": "low",
+   "params": {"check": "paragraph_uniformity", "min_paragraphs": 4},
+   "fix_hint": "Let paragraph length follow the content: some one-liners, some longer.",
+   "source": "unsourced-heuristic"
+  },
+  {
+   "id": "en.spelling-consistency",
+   "kind": "structural", "applies_to": ["prose", "plan", "slides"], "languages": ["en"], "severity": "low",
+   "params": {"check": "spelling_consistency", "min_each": 1},
+   "fix_hint": "Pick US or UK spelling and use it throughout (keep whichever the author mostly used).",
+   "source": "unsourced-heuristic (consistency)"
+  }
+ ]
+}

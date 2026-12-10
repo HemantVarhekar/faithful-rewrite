@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "description": "English prose tells. Patterns paraphrased/condensed; no text copied from the Wikipedia guide (CC BY-SA).",
+ "rules": [
+  {
+   "id": "en.chatbot-artifact",
+   "kind": "lexicon", "applies_to": ["prose", "plan", "slides", "code"], "languages": ["en"], "severity": "high",
+   "patterns": ["as an ai language model", "as a large language model", "i hope this helps", "hope this helps!", "certainly! here", "sure! here", "great question", "i'd be happy to help", "feel free to ask", "let me know if you need", "let me know if you have any", "happy coding", "here's a breakdown", "here is a breakdown", "i cannot browse", "as of my last update", "my knowledge cutoff"],
+   "fix_hint": "Delete chatbot framing; the reader didn't ask a chatbot.",
+   "source": "R§1 (communication intended for the user / chatbot artifacts)"
+  },
+  {
+   "id": "en.stock-opener",
+   "kind": "lexicon", "applies_to": ["prose", "plan", "slides"], "languages": ["en"], "severity": "medium",
+   "patterns": ["in today's fast-paced world", "in today's digital age", "in today's rapidly evolving", "in the ever-evolving", "ever-changing landscape", "in an era where", "in a world where", "in the modern era", "in this day and age", "now more than ever"],
+   "fix_hint": "Cut the scene-setting opener and start with the point.",
+   "source": "R§1 (generic openings)"
+  },
+  {
+   "id": "en.inflated-significance",
+   "kind": "lexicon", "applies_to": ["prose", "plan", "slides"], "languages": ["en"], "severity": "medium",
+   "patterns": ["stands as a testament", "is a testament to", "serves as a testament", "a testament to the", "plays a crucial role", "plays a vital role", "plays a pivotal role", "plays a key role", "plays a significant role", "underscores the importance", "highlights the importance", "cannot be overstated", "of paramount importance", "a pivotal moment", "marks a significant", "leaves a lasting impact", "rich tapestry", "tapestry of", "a beacon of", "the realm of", "in the realm of", "a symphony of", "navigate the complexities", "navigating the complexities", "unlock the potential", "unlock the power", "unleash the power", "harness the power", "pave the way", "paves the way", "a game-changer", "game changer", "redefine the way", "at the forefront of"],
+   "fix_hint": "Say what actually happened or what the thing does; drop the grand framing.",
+   "source": "R§1 (inflated significance, puffery)"
+  },
+  {
+   "id": "en.excess-vocabulary",
+   "kind": "lexicon", "applies_to": ["prose", "plan", "slides"], "languages": ["en"], "severity": "low",
+   "patterns": ["delve", "delves", "delving", "delve into", "underscores", "underscore", "showcasing", "showcases", "meticulous", "meticulously", "intricate", "intricacies", "commendable", "noteworthy", "pivotal", "multifaceted", "holistic", "seamless", "seamlessly", "robust", "leverage", "leveraging", "utilize", "utilizing", "foster", "fostering", "empower", "empowering", "elevate", "embark", "endeavor", "endeavour", "myriad", "plethora", "vibrant", "bustling", "nestled", "boasts", "transformative", "groundbreaking", "cutting-edge", "unparalleled", "invaluable", "paramount", "crucial", "realm", "landscape"],
+   "fix_hint": "Swap for the plain word (look into, shows, careful, key, wide, use, help) or cut it.",
+   "source": "R§1 Kobak et al. (excess vocabulary: delves, underscores, showcasing); R§1 Wikipedia (AI vocabulary)"
+  },
+  {
+   "id": "en.filler-hedge",
+   "kind": "lexicon", "applies_to": ["prose", "plan", "slides"], "languages": ["en"], "severity": "low",
+   "patterns": ["it is important to note that", "it's important to note that", "it is worth noting that", "it's worth noting that", "it is worth mentioning", "it should be noted that", "it goes without saying", "needless to say", "at the end of the day", "when it comes to", "in terms of", "a wide range of", "a variety of", "various aspects", "in order to", "the fact that", "due to the fact that", "it is essential to", "it's essential to"],
+   "fix_hint": "Delete the throat-clearing; state the point directly.",
+   "source": "R§4 stop-slop (filler phrases, throat-clearing); R§1"
+  },
+  {
+   "id": "en.summary-closer",
+   "kind": "lexicon", "applies_to": ["prose", "slides"], "languages": ["en"], "severity": "medium",
+   "patterns": ["in conclusion", "in summary", "to sum up", "to summarize", "all in all", "overall, ", "ultimately, ", "in essence", "at its core", "key takeaways", "the bottom line is", "by understanding", "by embracing", "by leveraging"],
+   "fix_hint": "End on the last real point; don't restate what the reader just read.",
+   "source": "R§1 (summaries and conclusions that restate)"
+  },
+  {
+   "id": "en.marketing-cta",
+   "kind": "lexicon", "applies_to": ["prose", "slides"], "languages": ["en"], "severity": "low",
+   "patterns": ["stay tuned", "let's dive in", "let's dive deeper", "dive deep into", "deep dive into", "buckle up", "without further ado", "embark on a journey", "take your", "to the next level", "look no further", "whether you're a", "whether you are a"],
+   "fix_hint": "Remove the hype; address the reader plainly.",
+   "source": "R§1 (promotional language); R§4 stop-slop"
+  },
+  {
+   "id": "en.contrast-framing",
+   "kind": "regex", "applies_to": ["prose", "slides"], "languages": ["en"], "severity": "medium",
+   "patterns": ["\\bit'?s not (?:just |only |merely )?(?:about )?[^.,;!?\\n]{1,40}[,;—–-]+ ?it'?s\\b", "\\bnot (?:just|only|merely) [^.;!?\\n]{1,50}?,? but (?:also )?", "\\bisn'?t (?:just|only) [^.;!?\\n]{1,40}[,;—–-]+ ?it'?s\\b"],
+   "fix_hint": "Drop the 'not X, but Y' set-up; just say Y.",
+   "source": "R§4 dslop ('it's not X, it's Y'); R§1 (negative parallelisms)"
+  }
+ ]
+}

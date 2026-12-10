@@ -5,8 +5,10 @@ __pycache__/
 .venv/
 venv/
 # Downloaded datasets and generated test data: rebuild with tools/fetch_data.py
-data/
+/data/
 # Local outputs
-out/
+/out/
 *.log
 .DS_Store
+# Bulk sample set (1,000 per category): rebuild with tools/make_bulk_samples.py
+/samples/bulk/

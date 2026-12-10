@@ -1,0 +1,160 @@
+{
+ "schema": 1,
+ "description": "Spanish prose tells (draft tier A; patterns translated from English sources unless noted).",
+ "rules": [
+  {
+   "id": "es.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "high",
+   "patterns": [
+    "como modelo de lenguaje",
+    "como inteligencia artificial",
+    "espero que esto te ayude",
+    "espero que te sea útil",
+    "¡claro! aquí",
+    "¡por supuesto! aquí",
+    "excelente pregunta",
+    "no dudes en preguntar",
+    "estaré encantado de ayudarte"
+   ],
+   "fix_hint": "Elimina el tono de chatbot.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "es.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "en el mundo actual",
+    "en el mundo de hoy",
+    "en la era digital",
+    "en la actualidad,",
+    "en un mundo cada vez más",
+    "en constante evolución",
+    "en un entorno en constante cambio",
+    "hoy más que nunca"
+   ],
+   "fix_hint": "Quita la introducción genérica y empieza por la idea.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "es.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "juega un papel crucial",
+    "juega un papel fundamental",
+    "desempeña un papel fundamental",
+    "desempeña un papel crucial",
+    "un testimonio de",
+    "es un testimonio",
+    "rico tapiz",
+    "desbloquear el potencial",
+    "aprovechar el poder",
+    "liberar el potencial",
+    "marca un antes y un después",
+    "sienta las bases",
+    "a la vanguardia",
+    "de vanguardia",
+    "integración perfecta",
+    "revolucionar la forma"
+   ],
+   "fix_hint": "Di qué hace o qué pasó, sin grandilocuencia.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "es.filler-hedge",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "low",
+   "patterns": [
+    "es importante destacar que",
+    "es importante señalar que",
+    "cabe destacar que",
+    "cabe señalar que",
+    "vale la pena mencionar",
+    "es fundamental",
+    "sin lugar a dudas",
+    "en términos de",
+    "una amplia gama de",
+    "adentrarse en",
+    "sumergirse en",
+    "profundizar en"
+   ],
+   "fix_hint": "Elimina el relleno y ve al grano.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "es.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "en conclusión",
+    "en resumen",
+    "en definitiva",
+    "para concluir",
+    "en síntesis",
+    "en esencia"
+   ],
+   "fix_hint": "Termina con la última idea real; no repitas.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "es.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "es"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "\\bno (?:solo|sólo|solamente|únicamente) [^.;!?\\n]{1,50}?,? sino (?:también )?",
+    "\\bno se trata (?:solo )?de [^.;!?\\n]{1,40}[,;—–-]+ ?se trata de"
+   ],
+   "fix_hint": "Quita el contraste 'no solo X sino Y'; di Y.",
+   "source": "R§4 dslop / R§1 (negative parallelisms), translated"
+  }
+ ]
+}

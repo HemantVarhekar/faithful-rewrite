@@ -1,0 +1,228 @@
+{
+ "schema": 1,
+ "description": "Plan tells (G3). The rewrite must ask for missing specifics, never invent them.",
+ "rules": [
+  {
+   "id": "plan.placeholder-metric",
+   "kind": "lexicon",
+   "applies_to": [
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "en"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "improve efficiency",
+    "increase efficiency",
+    "increase productivity",
+    "enhance user experience",
+    "improve user experience",
+    "drive growth",
+    "boost engagement",
+    "streamline processes",
+    "optimize performance",
+    "maximize roi",
+    "drive innovation",
+    "enhance collaboration",
+    "improve communication",
+    "add value",
+    "deliver value"
+   ],
+   "fix_hint": "Ask for a measurable target and a baseline (from X to Y by date).",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "plan.placeholder-percent",
+   "kind": "regex",
+   "applies_to": [
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "(?<![A-Za-z0-9_])(?:X{1,3}|x{1,3}|N|Y|TBD|tbd|\\?{1,3})\\s?%",
+    "(?<![A-Za-z0-9_])(?:by|of|to)\\s+(?:X{1,3}|N|TBD)\\b(?!\\s*%)"
+   ],
+   "fix_hint": "A placeholder target is not a metric. Ask the user for the real number and its baseline; leave [TODO: target] if unknown.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "plan.generic-risk",
+   "kind": "lexicon",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "en"
+   ],
+   "severity": "low",
+   "patterns": [
+    "scope creep",
+    "communication gaps",
+    "resource constraints",
+    "unforeseen challenges",
+    "unforeseen circumstances",
+    "stakeholder misalignment",
+    "budget overruns",
+    "lack of buy-in",
+    "change resistance",
+    "resistance to change"
+   ],
+   "fix_hint": "Ask for the risks specific to this project, or mark these as generic.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "plan.generic-action",
+   "kind": "lexicon",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "en"
+   ],
+   "severity": "low",
+   "patterns": [
+    "conduct research",
+    "conduct thorough research",
+    "gather requirements",
+    "identify stakeholders",
+    "identify key stakeholders",
+    "define objectives",
+    "define clear objectives",
+    "monitor progress",
+    "evaluate results",
+    "continuous improvement",
+    "best practices",
+    "leverage synergies",
+    "align stakeholders",
+    "establish kpis"
+   ],
+   "fix_hint": "Replace with the concrete action from the user's context, or ask.",
+   "source": "R§7 UCD (generic set of actions)",
+   "flag_only": false
+  },
+  {
+   "id": "plan.placeholder-metric-xx",
+   "kind": "lexicon",
+   "applies_to": [
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "es",
+    "fr",
+    "pt",
+    "hi",
+    "mr",
+    "zh",
+    "ja"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "mejorar la eficiencia",
+    "aumentar la productividad",
+    "mejorar la experiencia del usuario",
+    "améliorer l'efficacité",
+    "augmenter la productivité",
+    "améliorer l'expérience utilisateur",
+    "melhorar a eficiência",
+    "aumentar a produtividade",
+    "melhorar a experiência do usuário",
+    "दक्षता में सुधार",
+    "उत्पादकता बढ़ाना",
+    "उपयोगकर्ता अनुभव को बेहतर",
+    "कार्यक्षमता सुधारणे",
+    "उत्पादकता वाढवणे",
+    "提高效率",
+    "提升用户体验",
+    "提高生产力",
+    "効率を向上",
+    "生産性を向上",
+    "ユーザー体験を向上"
+   ],
+   "fix_hint": "Ask for a measurable target and a baseline.",
+   "source": "unsourced-heuristic (translated)",
+   "flag_only": false
+  },
+  {
+   "id": "plan.missing-owner",
+   "kind": "structural",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "params": {
+    "check": "plan_missing_owner",
+    "min_tasks": 4
+   },
+   "fix_hint": "Add [TODO: owner] per task and ask the user who owns each one. Never invent names.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "plan.missing-dates",
+   "kind": "structural",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "medium",
+   "params": {
+    "check": "plan_missing_dates",
+    "min_tasks": 4
+   },
+   "fix_hint": "Add [TODO: date] and ask the user for real dates or durations.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  },
+  {
+   "id": "plan.sequential-only",
+   "kind": "structural",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "low",
+   "params": {
+    "check": "plan_sequential_only",
+    "min_tasks": 6
+   },
+   "fix_hint": "Mark which steps depend on which, and which can run in parallel.",
+   "source": "R§7 Toptal (tasks listed sequentially)",
+   "flag_only": false
+  },
+  {
+   "id": "plan.uniform-phases",
+   "kind": "structural",
+   "applies_to": [
+    "plan"
+   ],
+   "languages": [
+    "*"
+   ],
+   "severity": "low",
+   "params": {
+    "check": "plan_uniform_phases",
+    "min_phases": 3
+   },
+   "fix_hint": "Ask for real estimates; identical phase lengths are rarely real.",
+   "source": "unsourced-heuristic",
+   "flag_only": false
+  }
+ ]
+}

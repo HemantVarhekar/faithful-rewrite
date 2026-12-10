@@ -105,6 +105,45 @@ def group_lines(regions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return out
 
 
+_SENTENCE_END = tuple(".!?。！？।॥")
+
+
+def wrap_continuations(edit_regions: List[Dict[str, Any]], others: List[Dict[str, Any]]) -> List[int]:
+    """Ids of unedited regions that continue an edited line on the next line (a wrapped title or bullet).
+
+    Left unedited, the second half of a wrapped line stays in the image next to the new text. A region
+    counts as a continuation when it starts at the same left edge, has about the same line height, sits
+    closer below than a normal paragraph gap, and the line above does not end a sentence."""
+    if not edit_regions:
+        return []
+    picked: List[int] = []
+    tail = sorted(edit_regions, key=lambda r: (r["box"][3], r["box"][0]))
+    left = min(r["box"][0] for r in edit_regions)
+    pool = sorted(others, key=lambda r: r["box"][1])
+    while True:
+        last_bottom = max(r["box"][3] for r in tail)
+        last_line = [r for r in tail if r["box"][3] >= last_bottom - 0.5 * (r["box"][3] - r["box"][1])]
+        lh = max(r["box"][3] - r["box"][1] for r in last_line)
+        last_text = sorted(last_line, key=lambda r: r["box"][0])[-1]["text"].rstrip()
+        if last_text.endswith(_SENTENCE_END):
+            return picked
+        nxt = None
+        for r in pool:
+            if r["id"] in picked:
+                continue
+            x0, y0, x1, y1 = r["box"]
+            h = y1 - y0
+            # OCR boxes include ascenders and descenders, so two wrapped lines' boxes can overlap a little
+            if (-0.4 * lh <= y0 - last_bottom <= 0.8 * lh and (y0 + y1) / 2 > last_bottom
+                    and 0.75 * lh <= h <= 1.33 * lh and abs(x0 - left) <= 0.6 * lh):
+                nxt = r
+                break
+        if nxt is None:
+            return picked
+        picked.append(nxt["id"])
+        tail = tail + [nxt]
+
+
 def extract(image_path: str, lang: str = "en") -> Dict[str, Any]:
     regions = ocr(image_path, lang)
     from PIL import Image
@@ -227,7 +266,8 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
         page = browser.new_page(device_scale_factor=1)
         # Pass 1: recover each line's original size and weight from its OCR text.
         for it in items:
-            w, h = max(4, it["w"]), max(4, it["h"])
+            # a wrapped original is measured on its first line only
+            w, h = max(4, it.get("ref_w", it["w"])), max(4, it.get("ref_h", it["h"]))
             color = "rgb({},{},{})".format(*it["color"])
             page.set_viewport_size({"width": max(w * 3, 200), "height": max(h * 3, 60)})
             ref = it.get("ref_text") or it["text"]
@@ -245,12 +285,13 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             it["font_px"] = measured[it["weight"]][0]
         # Lines the OCR read unreliably get their size from line height, calibrated on the reliable lines of
         # the same image (a misread "2,500" -> "250" would otherwise inflate the size).
-        ratios = sorted(it["font_px"] / max(1, it["h"]) for it in items if it.get("confidence", 1.0) >= 0.7)
+        ratios = sorted(it["font_px"] / max(1, it.get("ref_h", it["h"])) for it in items
+                        if it.get("confidence", 1.0) >= 0.7)
         if ratios:
             ratio = ratios[len(ratios) // 2]
             for it in items:
                 if it.get("confidence", 1.0) < 0.7:
-                    it["font_px"] = max(6, round(it["h"] * ratio))
+                    it["font_px"] = max(6, round(it.get("ref_h", it["h"]) * ratio))
         # Pass 2: draw the new text.
         for it in items:
             w, h = max(4, it["w"]), max(4, it["h"])
@@ -315,8 +356,89 @@ def _norm(s: str) -> str:
     return re.sub(r"[\s\W_]+", "", s)
 
 
-def verify_image(image_path: str, edits: List[Dict[str, Any]], lang: str) -> Dict[str, Any]:
+# Letters OCR returns for zeros when they sit inside a number ("48 00O", "48,OOO").
+_DIGITISH = re.compile(r"[0-9०-९OoQ][0-9०-९OoQ,.]*")
+_RUPEE_AS_TWO = re.compile(r"(?<![0-9०-९.,])[२2](?=[0-9०-९])")
+
+
+def fix_ocr_digits(text: str) -> str:
+    """Turn O/o/Q into 0 inside tokens that already hold a real digit; leave words alone."""
+    def fix(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        return re.sub(r"[OoQ]", "0", tok) if re.search(r"[0-9०-९]", tok) else tok
+
+    return _DIGITISH.sub(fix, text)
+
+
+def missing_numbers(want_text: str, got_text: str, lang: str) -> List[str]:
+    """Numbers in want_text that got_text (OCR output) does not contain, after undoing common OCR
+    confusions: O read for 0, and a ₹ sign read as the digit 2 or २ (which then joins the number)."""
+    want = sorted(extract_numbers(want_text, lang, dominant_script(want_text)[0]))
+    if not want:
+        return []
+
+    def nums(t: str) -> List[str]:
+        return extract_numbers(t, lang, dominant_script(_norm(t) or "a")[0])
+
+    fixed = fix_ocr_digits(got_text)
+    # OCR often reads a thousands comma as a space ("२७ ५००" for ₹7,500). Kept as a second reading: in
+    # French and Spanish the space is the real separator and a comma would turn it into a decimal.
+    variants = [got_text, fixed, re.sub(r"(?<=[0-9०-९]) (?=[0-9०-९]{2,3}(?![0-9०-९]))", ",", fixed)]
+    got = {n for v in variants for n in nums(v)}
+    missing = [n for n in want if n not in got]
+    if missing and "₹" in want_text:
+        for v in variants[1:]:
+            for m in _RUPEE_AS_TWO.finditer(v):
+                got |= set(nums(v[:m.start()] + "₹" + v[m.end():]))
+        missing = [n for n in want if n not in got]
+    return missing
+
+
+def _reread_upscaled(image_path: str, regions: List[Dict[str, Any]], lang: str) -> str:
+    """Read the lines that hold digits again at twice the size; small digits are where OCR slips most."""
+    import numpy as np
+    from PIL import Image
+
+    im = Image.open(image_path).convert("RGB")
+    reader = _reader(tuple(EASYOCR_LANGS.get(lang.split("-")[0], ["en"])))
+    texts = []
+    for r in regions:
+        if not re.search(r"[0-9०-९OoQ?₹]", r["text"]):
+            continue
+        x0, y0, x1, y1 = r["box"]
+        h = max(1, y1 - y0)
+        crop = im.crop((max(0, x0 - h), max(0, y0 - h // 2), min(im.width, x1 + h), min(im.height, y1 + h // 2)))
+        crop = crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS)
+        texts.append(" ".join(t for _, t, _ in reader.readtext(np.array(crop), paragraph=False)))
+    return " | ".join(texts)
+
+
+def leftover_text(replaced: List[str], new_texts: List[str], got_regions: List[str]) -> List[str]:
+    """Original text that should have been replaced but OCR still finds in the result."""
+    new_all = _norm(" ".join(new_texts))
+    news = [_norm(t) for t in new_texts]
+    out = []
+    for old in replaced:
+        o = _norm(old)
+        if len(o) < 5 or o in new_all:
+            continue
+        for g in map(_norm, got_regions):
+            # a lightly edited line reads like its old self too; only text closer to the old than to
+            # anything new counts as left over
+            if not g or g in new_all:
+                continue
+            s_old = difflib.SequenceMatcher(None, o, g, autojunk=False).ratio()
+            s_new = max(difflib.SequenceMatcher(None, n, g, autojunk=False).ratio() for n in news) if news else 0
+            if s_old >= 0.85 and s_old > s_new + 0.1:
+                out.append(old)
+                break
+    return out
+
+
+def verify_image(image_path: str, edits: List[Dict[str, Any]], lang: str,
+                 replaced: Optional[List[str]] = None) -> Dict[str, Any]:
     regions = ocr(image_path, lang)
+    ocr_text = " | ".join(r["text"] for r in regions)
     got_all = _norm(" ".join(r["text"] for r in regions))
     per = []
     for e in edits:
@@ -324,16 +446,23 @@ def verify_image(image_path: str, edits: List[Dict[str, Any]], lang: str) -> Dic
         sm = difflib.SequenceMatcher(None, want, got_all, autojunk=False)
         matched = sum(b.size for b in sm.get_matching_blocks())
         per.append({"ids": e["ids"], "coverage": round(matched / max(1, len(want)), 3)})
-    want_nums = sorted(n for e in edits for n in extract_numbers(e["text"], lang, dominant_script(e["text"])[0]))
-    got_nums = extract_numbers(" ".join(r["text"] for r in regions), lang, dominant_script(got_all or "a")[0])
-    missing_nums = [n for n in want_nums if n not in got_nums]
+    want_text = " | ".join(e["text"] for e in edits)
+    missing_nums = missing_numbers(want_text, ocr_text, lang)
+    reread = ""
+    if missing_nums:
+        reread = _reread_upscaled(image_path, regions, lang)
+        missing_nums = missing_numbers(want_text, ocr_text + " | " + reread, lang)
+    leftover = leftover_text(replaced or [], [e["text"] for e in edits], [r["text"] for r in regions])
     mean_cov = sum(p["coverage"] for p in per) / max(1, len(per))
-    ok = mean_cov >= 0.8 and min((p["coverage"] for p in per), default=1) >= 0.6
+    ok = mean_cov >= 0.8 and min((p["coverage"] for p in per), default=1) >= 0.6 and not leftover
     # OCR misreads digits often (2,500 -> 250); a missing number is a warning that calls for a visual check
     # of the before/after preview, not proof that the drawn text is wrong.
     status = ("pass" if not missing_nums else "check-numbers") if ok else "fail"
-    return {"status": status, "mean_coverage": round(mean_cov, 3), "regions": per,
-            "numbers_not_reread": missing_nums, "ocr_text": " | ".join(r["text"] for r in regions)}
+    res = {"status": status, "mean_coverage": round(mean_cov, 3), "regions": per,
+           "numbers_not_reread": missing_nums, "old_text_left": leftover, "ocr_text": ocr_text}
+    if reread:
+        res["ocr_reread_2x"] = reread
+    return res
 
 
 # --------------------------------------------------------------------------------------
@@ -348,32 +477,44 @@ def build(image_path: str, edits: List[Dict[str, Any]], out_path: str, lang: str
     by_id = {r["id"]: r for r in regions}
     img = Image.open(image_path).convert("RGB")
     arr = np.array(img)
-    jobs, notes = [], []
+    jobs, notes, replaced = [], [], []
+    claimed = {i for e in edits for i in e["ids"]}
     for e in edits:
-        boxes = [by_id[i]["box"] for i in e["ids"] if i in by_id]
-        if not boxes:
+        ids = [i for i in e["ids"] if i in by_id]
+        if not ids:
             notes.append(f"edit {e['ids']}: no matching OCR region, skipped")
             continue
-        box = _union(boxes)
-        bg, fg, rough = sample_colors(arr, box)
-        ink = _crop_ink(arr, box, bg)
-        ref_text = " ".join(by_id[i]["text"] for i in e["ids"] if i in by_id)
+        free = [r for r in regions if r["id"] not in claimed]
+        cont = wrap_continuations([by_id[i] for i in ids], free)
+        if cont:
+            notes.append(f"edit {e['ids']}: also replaced region(s) {cont}, the next line of the same text")
+            claimed.update(cont)
+            ids = ids + cont
+        members = [by_id[i] for i in ids]
+        replaced += [m["text"] for m in members]
+        box = _union([m["box"] for m in members])
+        first = group_lines(members)[0]  # top visual line: sets font size, weight and colour
+        bg, fg, rough = sample_colors(arr, first["box"])
+        ink = _crop_ink(arr, first["box"], bg)
         arr = erase(arr, box, bg, rough)
         if rough >= 12:
             notes.append(f"region {e['ids']}: textured background, used inpainting")
-        conf = min(by_id[i]["confidence"] for i in e["ids"] if i in by_id)
-        jobs.append({"text": e["text"], "ref_text": ref_text, "w": box[2] - box[0], "h": box[3] - box[1],
-                     "x": box[0], "y": box[1], "color": fg, "ink": ink, "confidence": conf,
+        conf = first["min_confidence"]  # size and weight are read from the first line only
+        multi = bool(cont) or first["box"][3] < box[3] - 0.5 * (first["box"][3] - first["box"][1])
+        jobs.append({"text": e["text"], "ref_text": first["text"], "w": box[2] - box[0], "h": box[3] - box[1],
+                     "ref_w": first["box"][2] - first["box"][0], "ref_h": first["box"][3] - first["box"][1],
+                     "x": box[0], "y": box[1], "color": fg, "ink": ink, "confidence": conf, "top": multi,
                      "max_w": _free_width(arr, box, bg), "align": e.get("align", "left")})
     out = Image.fromarray(arr)
     for job, png in zip(jobs, render_text_overlays(jobs, lang)):
         layer = Image.open(io.BytesIO(png)).convert("RGBA")
         lh = layer.size[1]
-        y = job["y"] + max(0, (job["h"] - lh) // 2)
+        # text that wrapped in the original starts where its first line was
+        y = job["y"] if job["top"] else job["y"] + max(0, (job["h"] - lh) // 2)
         out.paste(layer, (job["x"], y), layer)
     out.save(out_path)
     result = {"path": out_path, "notes": notes, "edits": len(jobs)}
-    result["verify"] = verify_image(out_path, edits, lang)
+    result["verify"] = verify_image(out_path, edits, lang, replaced=replaced)
     # before/after preview
     before = Image.open(image_path).convert("RGB")
     prev = Image.new("RGB", (before.width * 2 + 20, before.height), "white")

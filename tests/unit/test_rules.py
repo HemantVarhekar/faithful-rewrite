@@ -128,3 +128,40 @@ def test_plan_threshold_falls_back_to_english_calibration():
     from aitoh.core.score import threshold_for
 
     assert threshold_for("plan", "hi") == threshold_for("plan", "en")
+
+
+# ---- Misses found by the samples on 2026-12-08 ---------------------------------------------------
+@pytest.mark.parametrize("text", ["- Increase user engagement by X%", "- Cut churn by XX %", "- Raise NPS by TBD%",
+                                  "- Grow revenue by ?%"])
+def test_placeholder_percent_is_flagged(text):
+    findings, _ = run_rules(text, "plan", "en", "Latn")
+    assert "plan.placeholder-percent" in {f.rule for f in findings}
+
+
+def test_real_percent_is_not_a_placeholder():
+    findings, _ = run_rules("- Cut p95 latency by 40% (from 800 ms)\n- Max 5% error rate", "plan", "en", "Latn")
+    assert "plan.placeholder-percent" not in {f.rule for f in findings}
+
+
+@pytest.mark.parametrize("plan,expected", [
+    ("## Phase 1 (Weeks 1-4)\n## Phase 2 (Weeks 5-8)\n## Phase 3 (Weeks 9-12)", True),
+    ("## Fase 1 (semanas 1-4)\n## Fase 2 (semanas 5 a 8)\n## Fase 3 (semanas 9-12)", True),
+    ("阶段一（第1-4周）\n阶段二（第5-8周）\n阶段三（第9-12周）", True),
+    ("## Phase 1 (4 weeks)\n## Phase 2 (4 weeks)\n## Phase 3 (4 weeks)", True),
+    ("## Phase 1 (Weeks 1-2)\n## Phase 2 (Weeks 3-8)\n## Phase 3 (Weeks 9-10)", False),
+])
+def test_uniform_phases_ranges(plan, expected):
+    assert bool(list(CHECKS["plan_uniform_phases"](plan, "en", "Latn"))) is expected
+
+
+def test_slide_outline_without_slide_markers_is_slides_not_plan():
+    from aitoh.core.classify import classify_text
+
+    deck = ("# Q3 Review\n\n## Support backlog is down from 146 to 29 tickets\n- Two people moved to support\n"
+            "- Median first reply: 8 h\n\n## Page load is 5x faster on mobile\n- Dropped the old analytics script\n"
+            "- 344 pages still use the legacy template\n\n## Churn fell to 4% after the March change\n"
+            "- Mostly annual plans\n- Next: test the same change in the EU\n")
+    assert classify_text(deck) == "slides"
+    plan = ("# Launch Plan\n\n## Phase 1: Discovery (Weeks 1-4)\n- Conduct research\n- Identify stakeholders\n\n"
+            "## Phase 2: Build (Weeks 5-8)\n- Build core features\n\n## Key Risks\n- Scope creep\n")
+    assert classify_text(plan) == "plan"

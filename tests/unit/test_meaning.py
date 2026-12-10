@@ -101,3 +101,35 @@ def test_review_changed_numbers_pair_by_position():
     res = v("We sold 12 apples and 9 pears.", "We sold 90 apples and 13 pears.", "en")
     changed = [i for i in res.layer1["issues"] if i["problem"] == "changed"][0]
     assert changed["items"] == ["12 → 90", "9 → 13"]
+
+
+# ---- Misses found by the samples on 2026-12-08 ---------------------------------------------------
+@pytest.mark.parametrize("text,lang,cls,count", [
+    ("शुल्क जमा करना होगा।", "hi", "obligation", 1),       # word before a danda still counts
+    ("यह सुविधा उपलब्ध नहीं।", "hi", "negation", 1),
+    ("अर्ज आजच भरावा लागेल।", "mr", "obligation", 1),
+])
+def test_devanagari_words_before_danda_are_counted(text, lang, cls, count):
+    p = extract(text, lang, "Deva")
+    got = p.negations if cls == "negation" else p.modals[cls]
+    assert got == count
+
+
+def test_hindi_obligation_reworded_is_not_flagged():
+    assert v("परीक्षा शुल्क ₹1,500 जमा करना अनिवार्य है।", "परीक्षा शुल्क ₹1,500 जमा करना होगा।", "hi").verdict == "PASS"
+
+
+@pytest.mark.parametrize("text,want", [
+    ("投入了120万元", ["1200000元"]), ("投入了120\n万元", ["1200000元"]), ("12万人", ["120000"]),
+    ("1.5亿", ["150000000"]), ("3千万", ["30000000"]), ("共三万人", ["30000"]),
+])
+def test_cjk_multiplier_after_arabic_digits(text, want):
+    from aitoh.core.protect import numbers
+
+    assert numbers(text, "zh", "Hani") == want
+
+
+def test_cjk_multiplier_rewrite_is_faithful():
+    assert v("预算为120万元。", "预算为1,200,000元。", "zh").verdict != "FAIL"
+    assert v("予算は120万円です。", "予算は1,200,000円です。", "ja").verdict != "FAIL"
+    assert v("预算为120万元。", "预算为12万元。", "zh").verdict == "FAIL"

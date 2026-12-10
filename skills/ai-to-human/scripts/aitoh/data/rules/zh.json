@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "description": "Chinese prose tells (draft tier A; sourced from R§9 CSSN, Yage, Claude Code HQ).",
+ "rules": [
+  {
+   "id": "zh.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "high",
+   "patterns": [
+    "作为一个ai语言模型",
+    "作为一个人工智能",
+    "作为ai助手",
+    "希望这对你有帮助",
+    "希望对你有所帮助",
+    "希望以上内容对您有帮助",
+    "当然！以下是",
+    "好的！以下是",
+    "这是一个很好的问题"
+   ],
+   "fix_hint": "删除聊天机器人口吻。",
+   "source": "R§9 Claude Code HQ; R§1 (chatbot artifacts)"
+  },
+  {
+   "id": "zh.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "在当今快速发展的",
+    "在当今社会",
+    "在当今时代",
+    "随着科技的不断发展",
+    "随着社会的不断发展",
+    "在这个信息爆炸的时代",
+    "在数字化时代"
+   ],
+   "fix_hint": "删掉空泛的开头，直接说重点。",
+   "source": "R§9 CSSN (空洞开头)"
+  },
+  {
+   "id": "zh.hollow-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "具有重要意义",
+    "发挥着重要作用",
+    "起着至关重要的作用",
+    "至关重要",
+    "不可或缺",
+    "意义深远",
+    "赋能",
+    "助力",
+    "打造",
+    "全方位",
+    "多维度",
+    "深度融合",
+    "高质量发展"
+   ],
+   "fix_hint": "说清楚具体做了什么，而不是空泛的意义。",
+   "source": "R§9 CSSN (正确但空洞的表达)"
+  },
+  {
+   "id": "zh.stock-connector",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "low",
+   "patterns": [
+    "值得注意的是",
+    "值得一提的是",
+    "需要指出的是",
+    "不难看出",
+    "由此可见",
+    "综上所述",
+    "总而言之",
+    "总的来说"
+   ],
+   "fix_hint": "去掉套话连接词，让逻辑自己连接。",
+   "source": "R§9 CSSN (首先/其次/总之, 值得注意的是, 由此可见)"
+  },
+  {
+   "id": "zh.translationese",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "low",
+   "patterns": [
+    "接住",
+    "工程上的现实",
+    "在某种程度上",
+    "从某种意义上说",
+    "进行了",
+    "做出了贡献"
+   ],
+   "fix_hint": "按中文习惯改写，避免英文句子骨架。",
+   "source": "R§9 Yage (英文骨架的中文)"
+  },
+  {
+   "id": "zh.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "zh"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "不是[^。！？\\n]{1,30}，?而是",
+    "不仅[^。！？\\n]{1,30}，?(?:而且|还|更)"
+   ],
+   "fix_hint": "去掉“不是……而是”的对比套路。",
+   "source": "R§9 Claude Code HQ (不是而是); R§4 dslop"
+  }
+ ]
+}

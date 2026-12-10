@@ -1,0 +1,98 @@
+{
+ "schema": 1,
+ "description": "Mined phrases (tier-B method). Generated; do not edit.",
+ "rules": [
+  {
+   "id": "en.mined-strong",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose"
+   ],
+   "languages": [
+    "en"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "few reasons why",
+    "have any other questions",
+    "it's important to",
+    "helps let me know",
+    "hope this helps to",
+    "you have any other",
+    "important to remember that",
+    "know if you have",
+    "helps to explain",
+    "overall the",
+    "can help to",
+    "me know if you",
+    "it is important",
+    "important to note that",
+    "one reason is that",
+    "are a few reasons",
+    "let me know if",
+    "which can help",
+    "this helps let me",
+    "hope this helps let",
+    "another reason is that",
+    "is important to",
+    "which can make",
+    "if you have any",
+    "i hope this helps",
+    "does that make sense",
+    "some people may",
+    "also possible that",
+    "i hope that helps",
+    "reasons one reason",
+    "good idea to",
+    "factors that can",
+    "also important to",
+    "however it's important",
+    "important to be",
+    "is a type of",
+    "this can help",
+    "it's also important",
+    "some people believe that",
+    "overall while",
+    "hope that helps to",
+    "while others may",
+    "factors including",
+    "so to sum it",
+    "that helps let me",
+    "hope that helps let",
+    "it's always a good",
+    "however it is",
+    "finally some",
+    "always a good idea",
+    "variety of factors",
+    "help to reduce",
+    "this can make",
+    "can be difficult",
+    "can cause the",
+    "helps to keep",
+    "can also help",
+    "to note that the"
+   ],
+   "flag_only": false,
+   "fix_hint": "Stock chatbot phrasing: say it plainly or cut it.",
+   "source": "R§4 slop-forensics method applied to HC3 (en) development split: 13318 AI vs 24563 human answers; document-frequency ratio >= 8, df >= 1% (tools/mine_phrases.py)"
+  },
+  {
+   "id": "en.mined",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose"
+   ],
+   "languages": [
+    "en"
+   ],
+   "severity": "low",
+   "patterns": [
+    "a variety of",
+    "there are a few"
+   ],
+   "flag_only": false,
+   "fix_hint": "Phrase far more common in AI answers than human ones: rephrase or cut.",
+   "source": "R§4 slop-forensics method applied to HC3 (en) development split: 13318 AI vs 24563 human answers; document-frequency ratio >= 8, df >= 1% (tools/mine_phrases.py)"
+  }
+ ]
+}

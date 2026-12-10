@@ -92,3 +92,50 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
 - Lexicon match positions stay correct when lowercasing changes length ("İ"); PDF verify extracts once.
 - Chromium now waits for `document.fonts.ready` before printing or drawing (one intermittent Hindi PDF failure seen).
 - 13 regression tests added. Local CI green on Python 3.9 + 3.13; the 10k efficacy numbers are unchanged.
+
+### 2026-12-08: hands-on samples, 1,000-per-category set, always-on mode
+- `samples/`: hand-written test files (prose in 8 languages plus a human control, code, plan, slides, meaning
+  pairs, 2 PDFs, 3 images) with `TRY-IT.md`, which lists each command and the result to expect.
+- Fixed what the samples exposed:
+  - "by X%" is flagged (`plan.placeholder-percent`), and phases written as "Weeks 1-4" ranges count as equal phases.
+  - A Devanagari word before "।" was never counted, so negations and modals at the end of Hindi or Marathi
+    sentences were invisible. Now fixed. The Hindi golden case now allows REVIEW: its rewrite drops a "चाहिए"
+    (should), and English treats that the same way.
+  - `--out` now creates its folder (a fresh clone has no `out/`).
+- **Packaging bug:** `.gitignore` had `data/`, which also matched `skills/ai-to-human/scripts/aitoh/data/`. The
+  rule packs, `languages.json` and `thresholds.json` had never been committed, so a clone from GitHub would not
+  have worked. Anchored to `/data/`, and a test now fails if anything under `skills/` is git-ignored.
+- `tools/make_bulk_samples.py` builds 1,000 local files per category (29 categories, in `samples/bulk/`, git-ignored):
+  - real ChatGPT text (HC3 en/zh)
+  - real human text (Wikipedia, Tatoeba, HC3) in 8 languages
+  - template prose in 9 language variants
+  - code, plans, slides, meaning pairs, 1,000 PDFs, 1,000 images
+  `tools/run_bulk_samples.py` writes `reports/bulk-samples.md`.
+- What the 1,000-sample run found and fixed:
+  - Slide outlines without "Slide N" headings were typed as plans, so 89% of human-style decks were flagged.
+    A deck-shape check fixed it (now 100% left alone).
+  - Arabic digits with a CJK multiplier were misread: "120万元" gave 120 and 10000. It is now 1200000元, even
+    across a PDF line break. This was the only PDF failure (4 of 1,000); PDFs now pass 100%.
+- Always-on mode (Claude Code):
+  - `references/always-on-rules.md` holds the rules; a copy is in the user-level `~/.claude/CLAUDE.md`.
+  - `scripts/stop_hook.py` is wired as a user-level Stop hook. It asks for at most one rewrite and fails open.
+  - It ignores plan-structure rules, which had caught 4 of 33 real replies.
+  - Measured: sends back 59% of HC3 ChatGPT English, 78% of Chinese; 1.3% / 3.7% of human text; 0 of 33 real
+    replies from this session.
+
+### 2026-12-10: 1,000 images, wrapped-line fix
+- The 1,000-image run finished: 99.8% passed the re-read check (pass or check-numbers), 58.8% a clean pass,
+  2 failures. The 2 failures and every flagged image checked by eye were drawn correctly; OCR had misread them.
+- It also showed a real defect the check missed. When a title wrapped onto two lines, only the first line was
+  replaced, so the old second line ("globale") stayed in the image, and the check still passed it.
+- Fixes in `adapters/image.py`:
+  - `wrap_continuations` adds the next line of a wrapped title or bullet to the edit (same left edge and line
+    height, a small gap or overlap, and the line above doesn't end a sentence). Font size and weight come from
+    the first line, and the new text starts where the first line was.
+  - The check fails when OCR still finds old text from a replaced region (`old_text_left`).
+  - Number check: O read for 0, ₹ read as 2 or २, and a comma read as a space are forgiven; lines with digits are
+    re-read at 2x when a number is still missing. A changed number is still caught (tests in
+    `test_image_checks.py`).
+- First 48 images (6 per language) after the fix: 43 pass, 5 check-numbers (4 Japanese "2つ" read as "?つ", 1
+  Hindi). Wrapped titles in en/fr/pt now come out on one line with no leftover.
+- Known, not fixed: a Portuguese bold title was redrawn in regular weight (same before this change).

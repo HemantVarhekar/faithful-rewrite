@@ -32,6 +32,30 @@ _LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d+[.)]|\[[ xX]\]|- \[[ xX]\])\s+\S")
 _SLIDE_MARK = re.compile(r"^\s*(?:slide\s*\d+|---\s*$|#{1,2} slide)", re.IGNORECASE)
 
 
+_HEADING = re.compile(r"^\s*#{1,3}\s+\S")
+_TASK_MARK = re.compile(r"\[[ xX]\]|@\w|\bdue\b|\bowner\b|\d{4}-\d{2}-\d{2}", re.IGNORECASE)
+
+
+def _deck_shape(lines: List[str], list_lines: int) -> bool:
+    """A slide outline without "Slide N" markers: 3+ headings, each over a few short bullets, almost no running
+    text, and headings that are mostly not plan words (a plan's headings say Phase, Risks, Milestones...)."""
+    heads = [i for i, ln in enumerate(lines) if _HEADING.match(ln)]
+    if len(heads) < 3 or list_lines < len(heads) - 1:
+        return False
+    other = len(lines) - len(heads) - list_lines
+    if other > max(1, len(lines) // 5):
+        return False
+    sections = heads[1:] if re.match(r"^\s*#\s", lines[heads[0]]) else heads  # a deck title doesn't vote
+    if sum(1 for i in sections if _PLAN_WORDS.search(lines[i])) * 2 >= len(sections):
+        return False
+    if any(_TASK_MARK.search(ln) for ln in lines):
+        return False
+    bounds = heads + [len(lines)]
+    per_section = [bounds[k + 1] - bounds[k] - 1 for k in range(len(heads))]
+    bullets = [ln for ln in lines if _LIST_LINE.match(ln)]
+    return max(per_section) <= 7 and sum(len(b) for b in bullets) / max(1, len(bullets)) <= 90
+
+
 def classify_text(text: str, ext: Optional[str] = None) -> str:
     """Return prose | code | plan | slides for one block of text."""
     ext = (ext or "").lower()
@@ -53,6 +77,8 @@ def classify_text(text: str, ext: Optional[str] = None) -> str:
     if slide_marks >= 2:
         return "slides"
     list_lines = sum(1 for ln in lines if _LIST_LINE.match(ln))
+    if _deck_shape(lines, list_lines):
+        return "slides"
     plan_words = len(_PLAN_WORDS.findall(text))
     if list_lines >= 3 and (plan_words >= 2 or list_lines / len(lines) >= 0.6 and plan_words >= 1):
         return "plan"

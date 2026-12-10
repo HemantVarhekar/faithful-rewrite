@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "description": "Portuguese prose tells (draft tier A; patterns translated from English sources).",
+ "rules": [
+  {
+   "id": "pt.chatbot-artifact",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides",
+    "code"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "high",
+   "patterns": [
+    "como modelo de linguagem",
+    "como uma inteligência artificial",
+    "espero que isso ajude",
+    "espero ter ajudado",
+    "claro! aqui",
+    "ótima pergunta",
+    "sinta-se à vontade para perguntar",
+    "fico feliz em ajudar"
+   ],
+   "fix_hint": "Remova o tom de chatbot.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "pt.stock-opener",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "no mundo atual",
+    "no mundo de hoje",
+    "na era digital",
+    "nos dias de hoje",
+    "em um mundo cada vez mais",
+    "em constante evolução",
+    "hoje mais do que nunca"
+   ],
+   "fix_hint": "Corte a introdução genérica.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "pt.inflated-significance",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "desempenha um papel crucial",
+    "desempenha um papel fundamental",
+    "papel fundamental",
+    "um testemunho de",
+    "rica tapeçaria",
+    "desbloquear o potencial",
+    "aproveitar o poder",
+    "liberar o potencial",
+    "abre caminho",
+    "de ponta",
+    "na vanguarda",
+    "integração perfeita",
+    "revolucionar a forma"
+   ],
+   "fix_hint": "Diga o que faz, sem exagero.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "pt.filler-hedge",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "plan",
+    "slides"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "low",
+   "patterns": [
+    "é importante notar que",
+    "é importante destacar que",
+    "vale ressaltar que",
+    "vale destacar que",
+    "vale a pena mencionar",
+    "é fundamental",
+    "sem dúvida alguma",
+    "uma ampla gama de",
+    "em termos de",
+    "mergulhar em",
+    "aprofundar em"
+   ],
+   "fix_hint": "Corte o enchimento.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "pt.summary-closer",
+   "kind": "lexicon",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "em conclusão",
+    "em resumo",
+    "para concluir",
+    "em suma",
+    "em síntese",
+    "em essência"
+   ],
+   "fix_hint": "Termine na última ideia real.",
+   "source": "R§1 pattern, translated; not yet validated for this language"
+  },
+  {
+   "id": "pt.contrast-framing",
+   "kind": "regex",
+   "applies_to": [
+    "prose",
+    "slides"
+   ],
+   "languages": [
+    "pt"
+   ],
+   "severity": "medium",
+   "patterns": [
+    "\\bnão (?:apenas|só|somente) [^.;!?\\n]{1,50}?,? mas (?:também )?"
+   ],
+   "fix_hint": "Remova o 'não apenas X, mas Y'.",
+   "source": "R§4 dslop / R§1 (negative parallelisms), translated"
+  }
+ ]
+}
