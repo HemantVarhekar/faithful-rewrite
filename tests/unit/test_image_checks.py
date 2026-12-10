@@ -3,7 +3,7 @@
 Cases come from the 1,000-image run on 2026-12-10, where every drawn image was right but OCR misread a
 symbol, and one French title kept its unedited second line."""
 
-from aitoh.adapters.image import fix_ocr_digits, leftover_text, missing_numbers, wrap_continuations
+from aitoh.adapters.image import cjk_punct, fix_ocr_digits, leftover_text, missing_numbers, wrap_continuations
 
 TITLE = {"id": 1, "text": "L'énergie renouvelable : une approche", "box": [70, 70, 866, 115]}
 TITLE_2 = {"id": 2, "text": "globale", "box": [70, 130, 226, 175]}
@@ -73,3 +73,12 @@ def test_changed_numbers_still_missing():
     assert missing_numbers("बजेट: ₹7,500", "बजेटः २८ ५००", "mr") == ["₹7500"]
     # a dropped digit is not forgiven at this level; the 2x re-read handles it
     assert missing_numbers("预算：48,000元", "预算:  48,00元", "zh") == ["48000元"]
+
+
+def test_cjk_punctuation_restored_for_size_measuring():
+    # OCR gives ASCII punctuation; the line in the image is full-width, so the reference must be too
+    assert cjk_punct("预算:  120万元") == "预算：120万元"
+    assert cjk_punct("值得注意的是, 团队需要") == "值得注意的是，团队需要"
+    assert cjk_punct("予算: 12,500円") == "予算：12,500円"
+    assert cjk_punct("会议 10:30 开始") == "会议 10:30 开始"
+    assert cjk_punct("Budget: 48,000") == "Budget: 48,000"

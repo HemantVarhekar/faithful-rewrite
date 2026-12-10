@@ -242,6 +242,18 @@ def _doc(text: str, lang: str, color: str, weight: int, align: str) -> str:
             f"{html.escape(text)}</div></body></html>")
 
 
+_FULLWIDTH = {":": "：", ",": "，", ";": "；", "!": "！", "?": "？", "(": "（", ")": "）"}
+
+
+def cjk_punct(text: str) -> str:
+    """OCR returns ASCII punctuation for Chinese and Japanese text. Put the full-width forms back (not inside
+    numbers such as 48,000 or 10:30) so the reference is as wide as the line in the image."""
+    if dominant_script(text)[0] not in ("Hani", "Jpan"):
+        return text
+    out = re.sub(r"(?<![0-9])[:,;!?()]|[:,;!?()](?![0-9])", lambda m: _FULLWIDTH[m.group(0)], text)
+    return re.sub(r"\s*([：，；！？（）。、])\s*", r"\1", out)
+
+
 def _ink(png: bytes) -> float:
     from PIL import Image
 
@@ -270,7 +282,7 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             w, h = max(4, it.get("ref_w", it["w"])), max(4, it.get("ref_h", it["h"]))
             color = "rgb({},{},{})".format(*it["color"])
             page.set_viewport_size({"width": max(w * 3, 200), "height": max(h * 3, 60)})
-            ref = it.get("ref_text") or it["text"]
+            ref = cjk_punct(it.get("ref_text") or it["text"])
             measured, strokes = {}, {}
             for weight in (400, 700):
                 page.set_content(_doc(ref, lang, color, weight, it.get("align", "left")))
@@ -291,13 +303,18 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             it["font_px"] = measured[it["weight"]][0]
         # Lines the OCR read unreliably get their size from line height, calibrated on the reliable lines of
         # the same image (a misread "2,500" -> "250" would otherwise inflate the size).
-        ratios = sorted(it["font_px"] / max(1, it.get("ref_h", it["h"])) for it in items
-                        if it.get("confidence", 1.0) >= 0.7)
-        if ratios:
-            ratio = ratios[len(ratios) // 2]
-            for it in items:
-                if it.get("confidence", 1.0) < 0.7:
-                    it["font_px"] = max(6, round(it.get("ref_h", it["h"]) * ratio))
+        reliable = [it for it in items if it.get("confidence", 1.0) >= 0.7]
+        for it in items:
+            if it.get("confidence", 1.0) >= 0.7:
+                continue
+            rh = it.get("ref_h", it["h"])
+            # Lines with about the same box height are usually the same style, so take their size. The box
+            # height itself is a poor guide ("$" and "," make a budget line's box taller than a bullet's).
+            alike = sorted(o["font_px"] for o in reliable if 0.8 * rh <= o.get("ref_h", o["h"]) <= 1.25 * rh)
+            # With no line like it (often the title), its own measured size beats a ratio borrowed from
+            # lines of another style: that gave a 44 px Marathi title 61 px.
+            if alike:
+                it["font_px"] = alike[len(alike) // 2]
         # Pass 2: draw the new text.
         for it in items:
             w, h = max(4, it["w"]), max(4, it["h"])

@@ -143,3 +143,10 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
   (`_stroke_px`, distance transform) of the original line with the line drawn at 400 and 700. On 3 slides
   per language: every title bold and every bullet regular, against 9 wrong lines before (Hindi, Marathi and
   Portuguese titles drawn regular; a Chinese budget line and an English bullet drawn bold).
+- Font size, measured on 3 slides per language against the true 44 px titles and 25 px bullets:
+  - OCR returns ASCII punctuation for Chinese and Japanese ("预算:"), which is narrower than the full-width
+    original, so the size came out too large. `cjk_punct` restores full-width forms before measuring.
+  - Lines OCR read with low confidence took their size from a height ratio that mixed titles and bullets. They
+    now take the median size of reliable lines with a similar box height, or keep their own measured size when
+    there is none. A Marathi title went from 61 px to 47 px; an English budget line from 30 px to 25 px.
+  - Mean error is now 0.4-1.0 px for bullets and 0.7-3.2 px for titles; Marathi titles went from 6.3 to 1.7.
