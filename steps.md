@@ -138,4 +138,8 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
     `test_image_checks.py`).
 - First 48 images (6 per language) after the fix: 43 pass, 5 check-numbers (4 Japanese "2つ" read as "?つ", 1
   Hindi). Wrapped titles in en/fr/pt now come out on one line with no leftover.
-- Known, not fixed: a Portuguese bold title was redrawn in regular weight (same before this change).
+- Bold detection compared ink share, which shifts with letter spacing and with whatever OCR misread, and it
+  never chose bold under 0.6 OCR confidence (most Hindi and Marathi titles). It now compares pen width
+  (`_stroke_px`, distance transform) of the original line with the line drawn at 400 and 700. On 3 slides
+  per language: every title bold and every bullet regular, against 9 wrong lines before (Hindi, Marathi and
+  Portuguese titles drawn regular; a Chinese budget line and an English bullet drawn bold).

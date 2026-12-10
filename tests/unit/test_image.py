@@ -38,6 +38,26 @@ def test_sample_colors_and_flat_erase():
     assert int(out[30, 90, 0]) == 240
 
 
+def test_stroke_width_tells_thin_from_thick():
+    import numpy as np
+    from aitoh.adapters.image import _stroke_px, _text_mask
+
+    thin = np.zeros((60, 200), bool)
+    thick = np.zeros((60, 200), bool)
+    for x in range(10, 190, 20):  # vertical bars, 3 px vs 7 px wide
+        thin[10:50, x:x + 3] = True
+        thick[10:50, x:x + 7] = True
+    s_thin, s_thick = _stroke_px(thin), _stroke_px(thick)
+    assert 2 <= s_thin <= 4 and 6 <= s_thick <= 8
+    assert _stroke_px(np.zeros((10, 10), bool)) is None
+
+    # the image-side mask uses the halfway point between background and text colour
+    arr = np.full((60, 200, 3), 30, dtype=np.uint8)
+    arr[10:50, 20:27] = 230
+    mask = _text_mask(arr, [0, 0, 200, 60], (30, 30, 30), (230, 230, 230))
+    assert mask.sum() == 40 * 7
+
+
 @pytest.mark.skipif(not (HAS_OCR and HAS_PW) or os.environ.get("AITOH_SLOW") != "1",
                     reason="slow OCR test: set AITOH_SLOW=1 (needs easyocr + playwright)")
 @pytest.mark.parametrize("lang", ["en", "ja", "hi"])

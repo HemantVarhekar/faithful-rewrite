@@ -271,17 +271,23 @@ def render_text_overlays(items: List[Dict[str, Any]], lang: str) -> List[bytes]:
             color = "rgb({},{},{})".format(*it["color"])
             page.set_viewport_size({"width": max(w * 3, 200), "height": max(h * 3, 60)})
             ref = it.get("ref_text") or it["text"]
-            measured = {}
+            measured, strokes = {}, {}
             for weight in (400, 700):
                 page.set_content(_doc(ref, lang, color, weight, it.get("align", "left")))
                 page.evaluate("document.fonts.ready.then(() => true)")
                 size = page.evaluate(_FIT_JS, {"w": w, "h": h, "max": 400, "nowrap": True})
                 shot = page.locator("#t").screenshot(omit_background=True)
                 measured[weight] = (size, abs(_ink(shot) - it.get("ink", 0.15)))
-            # Bold only on clear evidence from a confidently-read line: OCR misreads (e.g. digits) distort the
-            # reference rendering, and a wrongly bold line looks worse than a wrongly regular one.
-            bold_clear = measured[700][1] < 0.6 * measured[400][1] and it.get("confidence", 1.0) >= 0.6
-            it["weight"] = 700 if bold_clear else 400
+                strokes[weight] = _stroke_px(_alpha_mask(shot))
+            s0, s4, s7 = it.get("stroke"), strokes[400], strokes[700]
+            if s0 and s4 and s7 and s7 > s4:
+                # Pen width doesn't depend on which letters OCR read or how sure it was. Lean towards regular:
+                # a wrongly bold line looks worse than a wrongly regular one.
+                bold = s0 > s4 + 0.55 * (s7 - s4)
+            else:
+                # ink share is distorted by misread text, so it counts only on a confidently read line
+                bold = measured[700][1] < 0.6 * measured[400][1] and it.get("confidence", 1.0) >= 0.6
+            it["weight"] = 700 if bold else 400
             it["font_px"] = measured[it["weight"]][0]
         # Lines the OCR read unreliably get their size from line height, calibrated on the reliable lines of
         # the same image (a misread "2,500" -> "250" would otherwise inflate the size).
@@ -327,6 +333,38 @@ def _free_width(arr, box, bg) -> int:
     busy = (np.linalg.norm(band - np.array(bg, dtype=float), axis=2) > 40).any(axis=0)
     stop = int(np.argmax(busy)) if busy.any() else band.shape[1]
     return (x1 - x0) + stop
+
+
+def _stroke_px(mask) -> Optional[float]:
+    """Typical pen width in pixels: twice the median distance-to-edge along the middle of the strokes."""
+    import cv2
+    import numpy as np
+
+    if mask is None or not mask.any():
+        return None
+    m = mask.astype(np.uint8)
+    dist = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    ridge = (dist > 0) & (dist >= cv2.dilate(dist, np.ones((3, 3), np.uint8)))
+    vals = dist[ridge]
+    return float(2 * np.median(vals)) if vals.size >= 20 else None
+
+
+def _alpha_mask(png: bytes):
+    import numpy as np
+    from PIL import Image
+
+    return np.array(Image.open(io.BytesIO(png)).convert("RGBA").getchannel("A")) >= 128
+
+
+def _text_mask(arr, box, bg, fg):
+    """Pixels at least halfway from the background colour to the text colour (as alpha >= 128 is for a render)."""
+    import numpy as np
+
+    crop = arr[box[1]:box[3], box[0]:box[2]].astype(float)
+    if not crop.size:
+        return None
+    span = max(1.0, float(np.linalg.norm(np.array(fg, dtype=float) - np.array(bg, dtype=float))))
+    return np.linalg.norm(crop - np.array(bg, dtype=float), axis=2) >= 0.5 * span
 
 
 def _crop_ink(arr, box, bg) -> float:
@@ -496,6 +534,7 @@ def build(image_path: str, edits: List[Dict[str, Any]], out_path: str, lang: str
         first = group_lines(members)[0]  # top visual line: sets font size, weight and colour
         bg, fg, rough = sample_colors(arr, first["box"])
         ink = _crop_ink(arr, first["box"], bg)
+        stroke = _stroke_px(_text_mask(arr, first["box"], bg, fg))
         arr = erase(arr, box, bg, rough)
         if rough >= 12:
             notes.append(f"region {e['ids']}: textured background, used inpainting")
@@ -503,7 +542,7 @@ def build(image_path: str, edits: List[Dict[str, Any]], out_path: str, lang: str
         multi = bool(cont) or first["box"][3] < box[3] - 0.5 * (first["box"][3] - first["box"][1])
         jobs.append({"text": e["text"], "ref_text": first["text"], "w": box[2] - box[0], "h": box[3] - box[1],
                      "ref_w": first["box"][2] - first["box"][0], "ref_h": first["box"][3] - first["box"][1],
-                     "x": box[0], "y": box[1], "color": fg, "ink": ink, "confidence": conf, "top": multi,
+                     "x": box[0], "y": box[1], "color": fg, "ink": ink, "stroke": stroke, "confidence": conf, "top": multi,
                      "max_w": _free_width(arr, box, bg), "align": e.get("align", "left")})
     out = Image.fromarray(arr)
     for job, png in zip(jobs, render_text_overlays(jobs, lang)):
