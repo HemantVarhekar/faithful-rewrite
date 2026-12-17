@@ -112,7 +112,7 @@ How to read the detection rows: the goal is deciding *whether a rewrite is worth
 - Style patterns are evidence, not proof of authorship. Human writers can trigger them, especially in formal registers.
 - Tier-A-draft languages are unreviewed; Japanese has no published source for AI tells yet.
 - The meaning check's layer 1 can't see negation built into verbs (Japanese, Tamil, Turkish…) or names at the start of a sentence; layer 2 (Claude's claim check) covers those.
-- Image editing suits slides, screenshots and posters, not stylized, handwritten or photographed text. OCR misreads numbers, so Claude cross-checks them. The re-read check forgives known OCR mix-ups (O for 0, ₹ read as २) and re-reads number lines at 2× size; a number it still can't read back gives `check-numbers`, which means "look at the preview", not "wrong".
+- Image editing suits slides, screenshots and posters, not stylized, handwritten or photographed text. OCR misreads numbers, so Claude cross-checks them. The re-read check forgives known OCR mix-ups (O for 0; ₹ read as २, ३ or र; a thousands comma read as a space or a period) and re-reads number lines at 2× size; a number it still can't read back gives `check-numbers`, which means "look at the preview", not "wrong".
 - When a line in the image wraps, its next line is replaced with it, and any old text OCR still finds after the edit fails the check.
 - New PDFs are clean re-layouts of the rewritten text, not pixel copies of the original design.
 - Video and audio are out of scope.

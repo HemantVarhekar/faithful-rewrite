@@ -186,10 +186,21 @@ def run_images(rows: List[dict]) -> dict:
                     ids_for.setdefault(best, []).extend(ln["ids"])
             edits = [{"ids": sorted(ids_for[i]), "text": row["rewrite"][i]} for i in sorted(ids_for)]
             status = "ocr-missed-line"
+            err = None
             if len(ids_for) == len(row["lines"]):
-                b = image.build(path, edits, str(out_dir / row["file"]), row["lang"], regions=ex["regions"])
-                status = b["status"]
+                # Chromium can stall (the 2026-12-10 rerun died at 722 of 1,000 on a screenshot timeout, the
+                # image itself built fine alone), so one stuck image must not end a four-hour run.
+                for attempt in (1, 2):
+                    try:
+                        b = image.build(path, edits, str(out_dir / row["file"]), row["lang"], regions=ex["regions"])
+                        status, err = b["status"], None
+                        break
+                    except Exception as e:  # noqa: BLE001 - any failure is recorded, not fatal
+                        status, err = "error", f"{type(e).__name__}: {str(e).splitlines()[0][:200]}"
+                        print(f"image {row['id']} attempt {attempt}: {err}", flush=True)
             rec = {"id": row["id"], "lang": row["lang"], "read_sims": sims, "status": status}
+            if err:
+                rec["error"] = err
             cf.write(json.dumps(rec, ensure_ascii=False) + "\n")
             cf.flush()
             cache[row["id"]] = rec
@@ -210,6 +221,7 @@ def run_images(rows: List[dict]) -> dict:
             "strict_pass_pct": pct(sum(r["status"] == "pass" for r in res), n),
             "ocr_line_read_pct": pct(sum(s >= 0.9 for s in lines_read), len(lines_read)),
             "ocr_missed_line_pct": pct(sum(r["status"] == "ocr-missed-line" for r in res), n),
+            "error_pct": pct(sum(r["status"] == "error" for r in res), n),
             "by_lang_pct": {k: pct(a, b) for k, (a, b) in sorted(by_lang.items())}}
 
 
@@ -229,7 +241,7 @@ def render_md(results: List[dict], seconds: float) -> str:
     for r in results:
         notes = []
         for key in ("surfaced_pct", "clean_pass_pct", "numbers_ok_pct", "strict_pass_pct", "ocr_line_read_pct",
-                    "ocr_missed_line_pct"):
+                    "ocr_missed_line_pct", "error_pct"):
             if key in r:
                 notes.append(f"{key.replace('_pct', '').replace('_', ' ')} {r[key]}%")
         if "flagged_pct" in r:

@@ -64,15 +64,28 @@ def test_ocr_confusions_are_forgiven():
     assert missing_numbers("बजट: ₹1,20,000", "बजटः २1,२०,०००", "hi") == []
     # and a comma read as a space
     assert missing_numbers("बजेट: ₹7,500", "बजेटः २७ ५००", "mr") == []
+    # ₹ read as ३ (hi slide 0034) and as the letter र (mr slide 0075)
+    assert missing_numbers("बजट: ₹48,000", "बजटः ३४8,०००", "hi") == []
+    assert missing_numbers("बजेट: ₹1,20,000", "बजेटः र1,२0,०००", "mr") == []
     assert missing_numbers("Presupuesto: 48.000 €", "Presupuesto: 48.000 €", "es") == []
+    # comma and period mixed up before a three-digit group, as on zh slides 0079 and 0175
+    assert missing_numbers("预算：7,250元", "预算:  7.250元", "zh") == []
+    assert missing_numbers("预算：7,250元", "预算:  7,.250元", "zh") == []
+    assert missing_numbers("Presupuesto: 48.000 €", "Presupuesto: 48,000 €", "es") == []
 
 
 def test_changed_numbers_still_missing():
     assert missing_numbers("Budget: $45,800", "Budget: $48,500", "en") == ["$45800"]
     assert missing_numbers("बजट: ₹1,20,000", "बजटः २1,२५,०००", "hi") == ["₹120000"]
     assert missing_numbers("बजेट: ₹7,500", "बजेटः २८ ५००", "mr") == ["₹7500"]
+    assert missing_numbers("बजट: ₹48,000", "बजटः ३४9,०००", "hi") == ["₹48000"]
+    # without a ₹ in the intended text, a leading ३ stays a digit
+    assert missing_numbers("बजट: 48,000", "बजटः ३४8,०००", "hi") == ["48000"]
     # a dropped digit is not forgiven at this level; the 2x re-read handles it
     assert missing_numbers("预算：48,000元", "预算:  48,00元", "zh") == ["48000元"]
+    # a separator mix-up is forgiven, a changed digit next to it is not
+    assert missing_numbers("预算：7,250元", "预算:  7.350元", "zh") == ["7250元"]
+    assert missing_numbers("Budget: $7,250", "Budget: $7.25", "en") == ["$7250"]
 
 
 def test_cjk_punctuation_restored_for_size_measuring():

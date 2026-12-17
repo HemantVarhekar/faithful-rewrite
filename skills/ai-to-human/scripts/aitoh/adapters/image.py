@@ -413,7 +413,8 @@ def _norm(s: str) -> str:
 
 # Letters OCR returns for zeros when they sit inside a number ("48 00O", "48,OOO").
 _DIGITISH = re.compile(r"[0-9०-९OoQ][0-9०-९OoQ,.]*")
-_RUPEE_AS_TWO = re.compile(r"(?<![0-9०-९.,])[२2](?=[0-9०-९])")
+# Seen in the 1,000-slide run: ₹ read as २/2, as ३/3 (Hindi) and as the letter र (Marathi).
+_RUPEE_MISREAD = re.compile(r"(?<![0-9०-९.,])[२2३3र](?=[0-9०-९])")
 
 
 def fix_ocr_digits(text: str) -> str:
@@ -427,7 +428,8 @@ def fix_ocr_digits(text: str) -> str:
 
 def missing_numbers(want_text: str, got_text: str, lang: str) -> List[str]:
     """Numbers in want_text that got_text (OCR output) does not contain, after undoing common OCR
-    confusions: O read for 0, and a ₹ sign read as the digit 2 or २ (which then joins the number)."""
+    confusions: O read for 0, a ₹ sign read as 2, २, 3, ३ or र (which then joins the number), and "," read
+    as "." before a three-digit group."""
     want = sorted(extract_numbers(want_text, lang, dominant_script(want_text)[0]))
     if not want:
         return []
@@ -439,11 +441,16 @@ def missing_numbers(want_text: str, got_text: str, lang: str) -> List[str]:
     # OCR often reads a thousands comma as a space ("२७ ५००" for ₹7,500). Kept as a second reading: in
     # French and Spanish the space is the real separator and a comma would turn it into a decimal.
     variants = [got_text, fixed, re.sub(r"(?<=[0-9०-९]) (?=[0-9०-९]{2,3}(?![0-9०-९]))", ",", fixed)]
+    # OCR also mixes up "," and "." in front of a three-digit group ("7.250元" or "7,.250元" for 7,250元).
+    # This checks that the renderer drew the text it was given, and it cannot swap a separator, so both
+    # readings are allowed. Digit changes are still caught.
+    for sep in (",", "."):
+        variants.append(re.sub(r"(?<=[0-9०-९])[.,]+(?=[0-9०-९]{3}(?![0-9०-९]))", sep, fixed))
     got = {n for v in variants for n in nums(v)}
     missing = [n for n in want if n not in got]
     if missing and "₹" in want_text:
         for v in variants[1:]:
-            for m in _RUPEE_AS_TWO.finditer(v):
+            for m in _RUPEE_MISREAD.finditer(v):
                 got |= set(nums(v[:m.start()] + "₹" + v[m.end():]))
         missing = [n for n in want if n not in got]
     return missing

@@ -653,10 +653,11 @@
   "n": 1000,
   "expected": "pass",
   "metric": "rewritten image passes the re-read check (pass or check-numbers)",
-  "score_pct": 99.8,
-  "strict_pass_pct": 58.8,
+  "score_pct": 100.0,
+  "strict_pass_pct": 95.1,
   "ocr_line_read_pct": 95.9,
   "ocr_missed_line_pct": 0.0,
+  "error_pct": 0.0,
   "by_lang_pct": {
    "en": 100.0,
    "es": 100.0,
@@ -665,7 +666,7 @@
    "ja": 100.0,
    "mr": 100.0,
    "pt": 100.0,
-   "zh": 98.4
+   "zh": 100.0
   }
  },
  {

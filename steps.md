@@ -150,3 +150,19 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
     now take the median size of reliable lines with a similar box height, or keep their own measured size when
     there is none. A Marathi title went from 61 px to 47 px; an English budget line from 30 px to 25 px.
   - Mean error is now 0.4-1.0 px for bullets and 0.7-3.2 px for titles; Marathi titles went from 6.3 to 1.7.
+
+### 2026-12-13 to 2026-12-17: full image rerun, three more fixes
+
+- The rerun stopped twice: at 722 on a Chromium screenshot timeout (the same image built fine alone in 29 s),
+  and once when the session ended. `tools/run_bulk_samples.py` now retries a failing image once, then records
+  `error` with the reason and goes on; the report has an `error` share. Image 882 timed out once in the last
+  pass and the retry built it.
+- Nine Chinese images dropped from pass to check-numbers: OCR read "7,250元" as "7.250元" (and "7,.250元" at
+  2x), the same way it reads the original slide. The check now accepts "," or "." before a three-digit group.
+- Hindi and Marathi slides showed ₹ read as ३ ("३४8,०००" for ₹48,000) and as र. Those join the ₹-as-२/2
+  readings, only when the intended line has a ₹ and the character sits right before a digit.
+- Result on all 1,000: 951 pass (95.1%, was 58.8% before 2026-12-10), 49 check-numbers, 0 fail, 0 error.
+  Every remaining check-numbers is a Japanese "まず2つ" where OCR returns "?" or "ろ" for the 2; left flagged
+  on purpose. en, es, fr, pt, zh, hi, mr: 125/125 pass each.
+- Seven slides (en, fr, pt, zh, hi, mr, ja), one per known trap, are in `samples/images/` with edits files and
+  expected results in `samples/TRY-IT.md`.

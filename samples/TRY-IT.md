@@ -11,7 +11,7 @@ come back clean. The texts are made up; no real people or companies.
 | `slides/q3-review-outline.md` | A slide outline with topic-label headlines and filler bullets |
 | `meaning/` | One original and two rewrites. One keeps the facts; one quietly breaks six of them |
 | `pdf/` | `en-policy-memo.pdf` (with a table), `hi-school-notice.pdf` (Hindi) |
-| `images/` | `en-poster.png`, `hi-banner.png`, `es-slide.png`, and a ready-made edits file for the English poster |
+| `images/` | `en-poster.png`, `hi-banner.png`, `es-slide.png`, plus seven slides (en, fr, pt, zh, hi, mr, ja) that each hit a known OCR trap; every slide except the banner and es-slide has a ready-made edits file |
 
 ## Way 1: ask Claude (the real experience)
 
@@ -103,6 +103,27 @@ Open `out\poster.before-after.png` to compare the original and the edit side by 
 1. Run `extract` with `--lang hi` or `--lang es`.
 2. Copy `en-poster.edits.json`.
 3. Match the `ids` to the lines that `extract` printed.
+
+#### One slide per language and per known OCR trap
+
+Each slide below has a ready-made edits file. Change `$n` and `$l` to try another one:
+
+```powershell
+$n = "fr-wrapped-title"; $l = "fr"; python -I skills\ai-to-human\scripts\aitoh.py image extract --in samples\images\$n.png --lang $l --out out\$n.ocr.json; python -I skills\ai-to-human\scripts\aitoh.py image build --in samples\images\$n.png --lang $l --regions out\$n.ocr.json --edits samples\images\$n.edits.json --out out\$n.png
+```
+
+| `$n` | `$l` | What it tests | Expected `status` | Look at in `out\$n.before-after.png` |
+|---|---|---|---|---|
+| `en-slide-wrapped` | en | Title wraps onto two lines | pass | No piece of the old title's second line is left |
+| `fr-wrapped-title` | fr | Same, in French ("globale" on line 2) | pass | "globale" is gone; the gap under the title is expected |
+| `pt-slide` | pt | Wrapped title, Portuguese | pass | Title bold, bullets regular |
+| `zh-comma-as-period` | zh | OCR reads "7,250元" as "7.250元" | pass | Budget line says 7,250元 |
+| `hi-rupee-as-3` | hi | OCR reads ₹ as ३ ("३४8,०००" for ₹48,000) | pass | Budget line says ₹48,000 |
+| `mr-rupee-as-ra` | mr | OCR reads ₹ as the letter र | pass | Budget line says ₹1,20,000 |
+| `ja-two-unreadable` | ja | OCR reads the 2 in "2つ" as "?" | check-numbers | "まず2つ" is drawn correctly; the check stays cautious on purpose |
+
+`check-numbers` means the picture should be looked at, not that it is wrong: OCR could not read a number back, and
+the tool will not guess a digit it did not see.
 
 The first image run downloads the OCR model (about 100 MB), so it is slow. Later runs take about 15–20
 seconds on a CPU.
