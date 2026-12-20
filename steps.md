@@ -223,7 +223,7 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
   from the paper would have taken more than 5 hours here.
 - 24 drafts (first ~170 words of COLING dev texts, 8 each from GPT-4o, Llama-3-70B, Gemma-2-9B, all flagged by the
   analyzer) were rewritten by Claude following the skill. After two repair loops: 0 still flagged by the analyzer;
-  meaning check 18 PASS, 4 REVIEW, 2 FAIL (a source typo and removed "not only ... but also" framing, left open).
+  meaning check 18 PASS, 4 REVIEW, 2 FAIL at first, 19 / 3 / 2 after the Venus fix below (a source typo and removed "not only ... but also" framing, left open).
 - Threshold at the 95th percentile of 120 human COLING texts. Judged human: drafts 12.5%, rewrites 70.8%, human
   95.8%. Score fell on all 24 (mean 3.12 to 1.38). At a 10% threshold rewrites judged human drops to 41.7%. The 95%
   target is not met. Fast-DetectGPT on 120 texts per model: 69.2-75.8% judged AI, AUC 0.875-0.943.
@@ -231,3 +231,17 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
 - History rewritten before publishing: author is Hemant Varhekar with the GitHub no-reply address, and the Claude
   co-author lines are gone. Local backup branches `backup/main-before-rewrite` and `backup/feature-before-rewrite`
   keep the old history and are not pushed.
+
+### 2026-12-20: overlapping phrases counted once, one rewrite corrected
+
+- Bug: word lists overlap, so one stock phrase could score several times ("it is important to note that" hit the
+  filler-hedge rule and three mined phrases: four findings). `rules.run_rules` now keeps one word-list hit per
+  overlapping span, the highest severity, then the longest. Regex and structural rules are unchanged. The README's
+  remote-work example went from 13 findings and a score of 11.25 to 10 findings and 8.12.
+- Thresholds recalibrated (`tools/eval.py --calibrate`): only Chinese moved, 2.88 to 2.73. Full eval: HC3 English
+  60.1% flagged at 6.5% human false positives (was 63.2% at 6.8%), HC3 Chinese 78.3% at 11.9% (was 79.3% at 11.4%).
+  Bulk: GPT-4o 71.0% (was 72.4%), Llama-3-70B 51.0% (52.6%), Gemma-2-9B 53.0% (54.4%), human English 94.3%
+  (93.9%), COLING human 92.3% (92.0%); 29 of 39 sets unchanged.
+- One of the 24 Fast-DetectGPT rewrites (Llama-3-70B, Venus essay) had added "for three reasons: distance, size and
+  what its atmosphere can teach us", which the draft does not say. Removed; the meaning check now gives PASS (was
+  REVIEW). Its Fast-DetectGPT score moved from 1.25 to 1.30, still under the 1.718 threshold, so the 70.8% stands.

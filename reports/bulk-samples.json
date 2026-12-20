@@ -66,29 +66,29 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 54.4,
+  "score_pct": 53.0,
   "type_correct_pct": 98.9,
   "language_correct_pct": 100.0,
   "top_rules": [
    [
     "en.excess-vocabulary",
-    443
+    436
    ],
    [
     "en.mined-recent-strong",
-    420
+    418
    ],
    [
     "en.mined-recent",
-    384
+    377
    ],
    [
     "generic.sentence-uniformity",
     218
    ],
    [
-    "en.filler-hedge",
-    123
+    "generic.triplet-lists",
+    122
    ]
   ]
  },
@@ -97,21 +97,21 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 72.4,
+  "score_pct": 71.0,
   "type_correct_pct": 96.6,
   "language_correct_pct": 100.0,
   "top_rules": [
    [
     "en.excess-vocabulary",
-    739
+    709
    ],
    [
     "en.mined-recent-strong",
-    618
+    610
    ],
    [
     "en.mined-recent",
-    602
+    599
    ],
    [
     "en.summary-closer",
@@ -119,7 +119,7 @@
    ],
    [
     "en.filler-hedge",
-    205
+    201
    ]
   ]
  },
@@ -128,21 +128,21 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 52.6,
+  "score_pct": 51.0,
   "type_correct_pct": 99.7,
   "language_correct_pct": 99.9,
   "top_rules": [
    [
     "en.mined-recent-strong",
-    407
+    406
    ],
    [
     "en.mined-recent",
-    367
+    362
    ],
    [
     "en.excess-vocabulary",
-    329
+    323
    ],
    [
     "generic.sentence-uniformity",
@@ -159,17 +159,17 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 68.9,
+  "score_pct": 65.4,
   "type_correct_pct": 100.0,
   "language_correct_pct": 100.0,
   "top_rules": [
    [
     "en.mined-strong",
-    560
+    534
    ],
    [
     "en.filler-hedge",
-    269
+    173
    ],
    [
     "generic.sentence-uniformity",
@@ -180,8 +180,8 @@
     160
    ],
    [
-    "en.mined",
-    156
+    "generic.triplet-lists",
+    57
    ]
   ]
  },
@@ -407,7 +407,7 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 49.9,
+  "score_pct": 48.0,
   "type_correct_pct": 99.5,
   "language_correct_pct": 96.8,
   "top_rules": [
@@ -417,7 +417,7 @@
    ],
    [
     "zh.mined",
-    271
+    267
    ],
    [
     "generic.sentence-uniformity",
@@ -428,13 +428,13 @@
     86
    ],
    [
-    "zh.stock-connector",
-    62
+    "zh.contrast-framing",
+    48
    ]
   ],
   "by_model_pct": {
-   "davinci": 37.0,
-   "gpt-3.5-turbo": 58.4
+   "davinci": 37.8,
+   "gpt-3.5-turbo": 54.7
   }
  },
  {
@@ -442,7 +442,7 @@
   "n": 1000,
   "expected": "rewrite",
   "metric": "flagged for rewrite",
-  "score_pct": 74.9,
+  "score_pct": 73.9,
   "type_correct_pct": 100.0,
   "language_correct_pct": 95.7,
   "top_rules": [
@@ -452,19 +452,19 @@
    ],
    [
     "zh.mined",
-    549
+    535
    ],
    [
     "generic.sentence-uniformity",
     163
    ],
    [
-    "zh.stock-connector",
-    89
-   ],
-   [
     "generic.connector-stacking",
     19
+   ],
+   [
+    "zh.contrast-framing",
+    16
    ]
   ]
  },
@@ -645,7 +645,7 @@
   "n": 1000,
   "expected": "keep",
   "metric": "left alone (not flagged)",
-  "score_pct": 93.9,
+  "score_pct": 94.3,
   "type_correct_pct": 100.0,
   "language_correct_pct": 99.9,
   "top_rules": [
@@ -662,11 +662,11 @@
     16
    ],
    [
-    "en.mined-recent",
-    13
+    "en.excess-vocabulary",
+    12
    ],
    [
-    "en.excess-vocabulary",
+    "en.mined-recent",
     12
    ]
   ]
@@ -676,25 +676,25 @@
   "n": 1000,
   "expected": "keep",
   "metric": "left alone (not flagged)",
-  "score_pct": 92.0,
+  "score_pct": 92.3,
   "type_correct_pct": 99.7,
   "language_correct_pct": 99.9,
   "top_rules": [
    [
     "en.filler-hedge",
-    176
+    175
    ],
    [
     "en.excess-vocabulary",
-    90
+    89
    ],
    [
     "en.mined-strong",
-    74
+    72
    ],
    [
     "en.mined-recent",
-    49
+    47
    ],
    [
     "en.mined-recent-strong",
@@ -893,7 +893,7 @@
   "n": 1000,
   "expected": "keep",
   "metric": "left alone (not flagged)",
-  "score_pct": 95.3,
+  "score_pct": 94.4,
   "type_correct_pct": 100.0,
   "language_correct_pct": 98.1,
   "top_rules": [
@@ -924,13 +924,13 @@
   "n": 1000,
   "expected": "keep",
   "metric": "left alone (not flagged)",
-  "score_pct": 95.6,
+  "score_pct": 95.5,
   "type_correct_pct": 99.9,
   "language_correct_pct": 97.4,
   "top_rules": [
    [
     "zh.mined",
-    65
+    63
    ],
    [
     "zh.mined-strong",

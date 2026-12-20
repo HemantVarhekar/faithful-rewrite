@@ -210,3 +210,15 @@ def test_recent_model_phrases_fire_and_skip_plain_text():
              "warehouse count was off by 40 units and nobody has found out why yet.")
     rules = {f.rule for s in analyze(plain, lang="en").segments for f in s.findings}
     assert not any("recent" in r for r in rules)
+
+
+def test_overlapping_word_list_hits_count_once():
+    """One stock phrase matched by several word lists must not score several times."""
+    from aitoh.core.analyze import analyze
+
+    text = ("It is important to note that the team met on Tuesday. We moved the launch to March because two "
+            "suppliers were late, and the budget stayed at 40,000.")
+    findings = [f for s in analyze(text, lang="en").segments for f in s.findings]
+    on_phrase = [f for f in findings if f.line == 1 and f.col[0] < 28]
+    assert len(on_phrase) == 1, [(f.rule, f.match) for f in on_phrase]
+

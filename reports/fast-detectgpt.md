@@ -36,11 +36,11 @@ Same 24 texts before and after the rewrite: score fell for 24; 14 went from judg
 - The result depends on the threshold. At a 10% human false-flag threshold (1.26) only 41.7% of rewrites are judged human; at 1%
   (1.98) it stays at 70.8%. The rewrites sit close to the human range, not inside it.
 - By model, drafts judged AI before / rewrites judged AI after: GPT-4o 5/8 to 3/8, Llama-3-70B 8/8 to 2/8, Gemma-2-9B 8/8 to 2/8.
-- After the skill's checks, 0 of the 24 rewrites were still flagged by the skill's own analyzer, and the meaning check gave 18 PASS,
-  4 REVIEW and 2 FAIL. The two FAILs are left open on purpose: a typo in the source ("Fortunais") and dropped "not only … but also"
+- After the skill's checks, 0 of the 24 rewrites were still flagged by the skill's own analyzer, and the meaning check gave 19 PASS,
+  3 REVIEW and 2 FAIL. The two FAILs are left open on purpose: a typo in the source ("Fortunais") and dropped "not only … but also"
   framing, which the writing rules remove.
 - For comparison, Fast-DetectGPT itself catches 69-76% of the three models' text at this threshold (AUC 0.875-0.943), a little more
-  than the skill's phrase-based analyzer (52.6-72.4% at 8.0% human false flags). They are built for different jobs: the analyzer
+  than the skill's phrase-based analyzer (51.0-71.0% at 7.7% human false flags). They are built for different jobs: the analyzer
   points at what to fix, Fast-DetectGPT gives one number.
 
 ## Limits
