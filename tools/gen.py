@@ -65,6 +65,14 @@ def hc3(lang: str) -> Dict[str, List[str]]:
     return {"human": human, "ai": ai}
 
 
+def coling(name: str) -> List[dict]:
+    """One COLING 2025 slice from tools/fetch_data.py (en-gpt4o, en-human, zh-ai, ...). Empty if not fetched."""
+    p = RAW / "coling2025" / f"{name}.jsonl"
+    if not p.exists():
+        return []
+    return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
 def stdlib_chunks(n: int, seed: int = 1) -> List[str]:
     """Human-written code: top-level functions/classes from the Python stdlib copy."""
     rng = random.Random(seed)
@@ -407,6 +415,171 @@ def gen_code_ai(n: int, seed: int = 18) -> List[dict]:
         if "emoji" in tells:
             lines.append('    print("✅ Done processing!")')
         lines.append("    return result")
+        out.append({"text": "\n".join(lines) + "\n", "expected": "rewrite", "tells": tells})
+    return out
+
+
+def _brace_end(lines: List[str], start: int) -> int:
+    """Index of the line that closes the block opened at or after lines[start]; -1 if it never closes."""
+    depth, opened = 0, False
+    for k in range(start, min(len(lines), start + 200)):
+        code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`|//.*$', "", lines[k])
+        if not opened and ";" in code.split("{")[0]:
+            return -1  # an abstract or interface method: declared, no body
+        depth += code.count("{") - code.count("}")
+        opened = opened or "{" in code
+        if opened and depth <= 0:
+            return k
+    return -1
+
+
+def _with_leading_comment(lines: List[str], start: int) -> int:
+    """Move start up over the Javadoc/JSDoc, line comments and annotations right above a declaration."""
+    k = start
+    while k > 0 and re.match(r"^\s*(/\*\*?|\*|//|@\w)", lines[k - 1]):
+        k -= 1
+    return k
+
+
+def _chunks_from(src: str, starts: re.Pattern[str]) -> List[str]:
+    lines = src.splitlines()
+    out = []
+    i = 0
+    while i < len(lines):
+        if starts.match(lines[i]):
+            end = _brace_end(lines, i)
+            if end > i:
+                top = _with_leading_comment(lines, i)
+                ind = len(lines[i]) - len(lines[i].lstrip())
+                body = [ln[ind:] if ln[:ind].strip() == "" else ln.lstrip() for ln in lines[top:end + 1]]
+                if 6 <= len(body) <= 120:
+                    out.append("\n".join(body) + "\n")
+                i = end + 1
+                continue
+        i += 1
+    return out
+
+
+_JAVA_METHOD = re.compile(r"^ {4,}(?!(?:return|new|throw|else|case|assert)\b)(?:(?:public|protected|private|static|final|synchronized|abstract|native|default)\s+)*"
+                          r"(?:<[^>]+>\s+)?[\w.<>\[\],?][\w.<>\[\],? ]*\s+\w+\s*\([^;]*$")
+_JS_FUNC = re.compile(r"^(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s*\*?\s*\w+\s*\(|"
+                      r"^(?:export\s+)?(?:const|let|var)\s+\w+\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|\w+\s*=>)|"
+                      r"^[\w$]+(?:\.[\w$]+)+\s*=\s*(?:async\s+)?function\b")
+
+
+def _capped(chunks_by_src: Dict[str, List[str]], n: int, seed: int, cap: int) -> List[str]:
+    """At most cap chunks per source, duplicates removed, shuffled; so no one library sets the style."""
+    rng = random.Random(seed)
+    seen, pool = set(), []
+    for src in sorted(chunks_by_src):
+        got = chunks_by_src[src]
+        rng.shuffle(got)
+        kept = 0
+        for c in got:
+            key = re.sub(r"\s+", " ", c).strip()
+            if key in seen or kept >= cap:
+                continue
+            seen.add(key)
+            pool.append(c)
+            kept += 1
+    rng.shuffle(pool)
+    return pool[:n]
+
+
+def java_chunks(n: int, seed: int = 41, cap: int = 6) -> List[str]:
+    """Human-written Java: methods (with their Javadoc) from the JDK class library copy."""
+    by_file: Dict[str, List[str]] = {}
+    for p in sorted((RAW / "code_human_java").glob("*.java")):
+        by_file[p.name] = _chunks_from(p.read_text(encoding="utf-8"), _JAVA_METHOD)
+    return _capped(by_file, n, seed, cap)
+
+
+def js_chunks(n: int, seed: int = 42, cap: int = 30) -> List[str]:
+    """Human-written JavaScript: top-level functions (with their JSDoc) from hand-written npm packages."""
+    by_pkg: Dict[str, List[str]] = {}
+    for p in sorted((RAW / "code_human_js").glob("*.js")):
+        pkg = p.name.split("__")[1]
+        by_pkg.setdefault(pkg, []).extend(_chunks_from(p.read_text(encoding="utf-8"), _JS_FUNC))
+    return _capped(by_pkg, n, seed, cap)
+
+
+_FNS = ["processData", "calculateTotal", "loadUsers", "parseConfig", "fetchItems", "cleanRecords", "buildReport",
+        "sendEmail"]
+_TELLS = ["narrate", "steps", "hedge", "attribution", "emoji", "docstring", "except"]
+_JAVA_OPS = [("result", "result list", "List<Integer> result = new ArrayList<>();"),
+             ("total", "sum of the values", "int total = values.stream().mapToInt(Integer::intValue).sum();"),
+             ("count", "number of items", "int count = items.size();"),
+             ("data", "data map", "Map<String, Object> data = new HashMap<>();"),
+             ("maxValue", "maximum value", "int maxValue = Collections.max(values);"),
+             ("name", "user name", 'String name = user.get("name");')]
+_JS_OPS = [("result", "result list", "const result = [];"),
+           ("total", "sum of the values", "const total = values.reduce((a, b) => a + b, 0);"),
+           ("count", "number of items", "const count = items.length;"),
+           ("data", "data object", "const data = {};"),
+           ("maxValue", "maximum value", "const maxValue = Math.max(...values);"),
+           ("name", "user name", "const name = user.name;")]
+
+
+def _words(ident: str) -> str:
+    return re.sub(r"([a-z])([A-Z])", r"\1 \2", ident).lower()
+
+
+def _ai_body(rng: random.Random, ops: list, tells: List[str], ind: str) -> List[str]:
+    lines = []
+    if "attribution" in tells:
+        lines.append(f"{ind}// Generated by ChatGPT")
+    for j, (var, desc, stmt) in enumerate([ops[0]] + rng.sample(ops[1:], 3), start=1):
+        if "steps" in tells:
+            lines.append(f"{ind}// Step {j}: {desc}")
+        elif "narrate" in tells:
+            lines.append(f"{ind}// Calculate the {_words(var)}")
+        lines.append(f"{ind}{stmt}")
+    if "hedge" in tells:
+        lines.append(f"{ind}// In a real application, you might need to adjust this logic")
+    return lines
+
+
+def gen_code_ai_java(n: int, seed: int = 43) -> List[dict]:
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n):
+        fn = rng.choice(_FNS)
+        tells = rng.sample(_TELLS, k=rng.randint(2, 4))
+        lines = ["public class ReportService {", ""]
+        if "docstring" in tells:
+            lines += ["    /**", f"     * This method is used to {_words(fn)}.", "     */"]
+        lines.append(f"    public List<Integer> {fn}(List<Integer> values, List<String> items, "
+                     "Map<String, String> user) {")
+        lines += _ai_body(rng, _JAVA_OPS, tells, " " * 8)
+        if "except" in tells:
+            catch = rng.choice(["        } catch (Exception e) {", "        } catch (Exception e) {\n"
+                                "            e.printStackTrace();"])
+            lines += ["        try {", "            result.add(total);", catch, "        }"]
+        if "emoji" in tells:
+            lines.append('        System.out.println("✅ Done processing!");')
+        lines += ["        return result;", "    }", "}"]
+        out.append({"text": "\n".join(lines) + "\n", "expected": "rewrite", "tells": tells})
+    return out
+
+
+def gen_code_ai_js(n: int, seed: int = 44) -> List[dict]:
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n):
+        fn = rng.choice(_FNS)
+        tells = rng.sample(_TELLS, k=rng.randint(2, 4))
+        lines = []
+        if "docstring" in tells:
+            lines += ["/**", f" * This function is used to {_words(fn)}.", " */"]
+        lines.append(f"function {fn}(values, items, user) {{")
+        lines += _ai_body(rng, _JS_OPS, tells, "  ")
+        if "except" in tells:
+            lines += rng.choice([["  try {", "    result.push(total);", "  } catch (err) {}"],
+                                 ["  try {", "    result.push(total);", "  } catch {", "  }"],
+                                 ["  saveResult(result).catch(() => {});"]])
+        if "emoji" in tells:
+            lines.append(rng.choice(['  console.log("✅ Done processing!");', '  console.info("🚀 Report ready");']))
+        lines += ["  return result;", "}", "", f"module.exports = {{ {fn} }};"]
         out.append({"text": "\n".join(lines) + "\n", "expected": "rewrite", "tells": tells})
     return out
 

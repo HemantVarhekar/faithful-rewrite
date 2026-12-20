@@ -101,10 +101,40 @@ def test_broken_rule_is_isolated():
     ("try:\n    x = 1\nexcept Exception:\n    pass\n", "code.swallowed-exception"),
     ("# increment the counter\ncounter += 1\n", "code.comment-restates-code"),
     ('print("✅ Done!")\n', "code.emoji-in-output"),
+    # Java
+    ('System.out.println("✅ Done processing!");\n', "code.emoji-in-output"),
+    ("/**\n * This method is used to load users.\n */\npublic void loadUsers() {\n}\n", "code.boilerplate-docstring"),
+    ("try {\n    run();\n} catch (Exception e) {\n    e.printStackTrace();\n}\n", "code.swallowed-exception"),
+    ("public List<Integer> processData(List<Integer> values) {\n", "code.generic-names"),
+    ('// print the name\nSystem.out.println(name);\n', "code.comment-restates-code"),
+    # JavaScript
+    ('console.info("🚀 Report ready");\n', "code.emoji-in-output"),
+    ("/**\n * This function is used to fetch items.\n */\nfunction fetchItems() {}\n", "code.boilerplate-docstring"),
+    ("try {\n  run();\n} catch {\n}\n", "code.swallowed-exception"),
+    ("save(result).catch(() => {});\n", "code.swallowed-exception"),
+    ("const handleData = (rows) => rows.length;\n", "code.generic-names"),
 ])
 def test_code_rules(snippet, rule):
     findings, _ = run_rules(snippet, "code", "und", "Latn")
     assert rule in {f.rule for f in findings}
+
+
+def test_empty_catch_named_ignored_is_deliberate():
+    findings, _ = run_rules("try {\n    close();\n} catch (IOException ignored) {\n}\n", "code", "und", "Latn")
+    assert "code.swallowed-exception" not in {f.rule for f in findings}
+
+
+def test_doc_comment_blocks_do_not_count_as_comment_lines():
+    # A Javadoc-heavy human method, the shape that made 23% of 1,000 JDK methods look over-commented.
+    doc = "\n".join(["/**", " * Returns the element at the given position in this list.", " *",
+                     " * @param index index of the element to return", " * @return the element",
+                     " * @throws IndexOutOfBoundsException if the index is out of range", " */"])
+    body = "public E get(int index) {\n    Objects.checkIndex(index, size);\n    return elementData(index);\n}\n"
+    findings, _ = run_rules(doc + "\n" + body, "code", "und", "Latn")
+    assert "code.comment-ratio" not in {f.rule for f in findings}
+    narrated = "\n".join(f"// set value {i}\nint v{i} = {i};" for i in range(6)) + "\n"
+    findings, _ = run_rules(narrated, "code", "und", "Latn")
+    assert "code.comment-ratio" in {f.rule for f in findings}
 
 
 def test_lexicon_offsets_survive_length_changing_lowercase():
@@ -165,3 +195,30 @@ def test_slide_outline_without_slide_markers_is_slides_not_plan():
     plan = ("# Launch Plan\n\n## Phase 1: Discovery (Weeks 1-4)\n- Conduct research\n- Identify stakeholders\n\n"
             "## Phase 2: Build (Weeks 5-8)\n- Build core features\n\n## Key Risks\n- Scope creep\n")
     assert classify_text(plan) == "plan"
+
+
+def test_recent_model_phrases_fire_and_skip_plain_text():
+    """en.mined-coling.json (tools/mine_phrases.py --coling) covers wording the 2023 HC3 list missed."""
+    from aitoh.core.analyze import analyze
+
+    ai = ("This study offers valuable insights into the complex interplay between climate and migration, paving "
+          "the way for future research. Our findings contribute to a broader understanding of how communities "
+          "build resilience, and the work fosters dialogue about the complexities of shaping public policy.")
+    rules = {f.rule for s in analyze(ai, lang="en").segments for f in s.findings}
+    assert {"en.mined-recent-strong", "en.mined-recent"} & rules
+    plain = ("We moved the meeting to Tuesday because two of us were out sick. Bring the March numbers; the "
+             "warehouse count was off by 40 units and nobody has found out why yet.")
+    rules = {f.rule for s in analyze(plain, lang="en").segments for f in s.findings}
+    assert not any("recent" in r for r in rules)
+
+
+def test_overlapping_word_list_hits_count_once():
+    """One stock phrase matched by several word lists must not score several times."""
+    from aitoh.core.analyze import analyze
+
+    text = ("It is important to note that the team met on Tuesday. We moved the launch to March because two "
+            "suppliers were late, and the budget stayed at 40,000.")
+    findings = [f for s in analyze(text, lang="en").segments for f in s.findings]
+    on_phrase = [f for f in findings if f.line == 1 and f.col[0] < 28]
+    assert len(on_phrase) == 1, [(f.rule, f.match) for f in on_phrase]
+

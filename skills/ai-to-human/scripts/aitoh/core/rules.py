@@ -232,5 +232,26 @@ def run_rules(text: str, content_type: str, lang: str, script: str,
                                             rule.fix_hint, rule.source))
         except Exception:  # noqa: BLE001 - one broken rule must not break the run
             errored.append(rule.id)
+    lexicon_ids = {r.id for r in rules if r.kind == "lexicon"}
+    findings = _one_per_phrase(findings, lexicon_ids)
     findings.sort(key=lambda f: (f.line, f.col[0], f.rule))
     return findings, errored
+
+
+def _one_per_phrase(findings: List[Finding], lexicon_ids: set) -> List[Finding]:
+    """Word-list hits that overlap count once, keeping the strongest.
+
+    Several lists can cover the same words: "it is important to note that" matched the filler-hedge rule and
+    three overlapping mined phrases, so one phrase scored four times. Regex and structural findings are left
+    as they are; their overlaps are separate problems (a "Step 1:" comment that also restates the code).
+    """
+    from .model import SEVERITY_WEIGHT
+
+    lex = [f for f in findings if f.rule in lexicon_ids]
+    rest = [f for f in findings if f.rule not in lexicon_ids]
+    lex.sort(key=lambda f: (-SEVERITY_WEIGHT[f.severity], -(f.col[1] - f.col[0]), f.line, f.col[0], f.rule))
+    kept: List[Finding] = []
+    for f in lex:
+        if not any(k.line == f.line and k.col[0] < f.col[1] and f.col[0] < k.col[1] for k in kept):
+            kept.append(f)
+    return rest + kept

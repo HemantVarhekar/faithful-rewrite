@@ -1,7 +1,7 @@
 {
  "generated_by": "python tools/eval.py --n 1000",
  "n_per_category": 1000,
- "seconds": 133.9,
+ "seconds": 107.7,
  "results": [
   {
    "category": "script_detection",
@@ -504,19 +504,15 @@
    "n_ai": 1000,
    "n_human_calibration": 1000,
    "n_human_eval": 1000,
-   "ai_flagged_tpr": 0.69,
+   "ai_flagged_tpr": 0.678,
    "human_flagged_fpr": 0.057,
-   "auc": 0.8550555,
-   "median_score_ai": 2.1799999999999997,
+   "auc": 0.851619,
+   "median_score_ai": 1.67,
    "median_score_human": 0.0,
    "top_rules_ai": [
     [
      "en.mined-strong",
-     579
-    ],
-    [
-     "en.filler-hedge",
-     234
+     555
     ],
     [
      "generic.sentence-uniformity",
@@ -527,8 +523,8 @@
      186
     ],
     [
-     "en.mined",
-     167
+     "en.filler-hedge",
+     158
     ],
     [
      "en.chatbot-artifact",
@@ -539,14 +535,18 @@
      37
     ],
     [
-     "generic.connector-stacking",
-     13
+     "en.mined",
+     26
+    ],
+    [
+     "en.mined-recent",
+     19
     ]
    ],
    "top_rules_human": [
     [
      "en.filler-hedge",
-     64
+     63
     ],
     [
      "en.contrast-framing",
@@ -565,16 +565,16 @@
      10
     ],
     [
+     "en.mined-recent-strong",
+     8
+    ],
+    [
      "en.summary-closer",
      7
     ],
     [
-     "en.mined",
+     "en.mined-recent",
      6
-    ],
-    [
-     "en.marketing-cta",
-     4
     ]
    ]
   },
@@ -582,31 +582,27 @@
    "category": "prose_hc3_zh",
    "content_type": "prose",
    "lang": "zh",
-   "threshold": 2.88,
+   "threshold": 2.73,
    "n_ai": 1000,
    "n_human_calibration": 1000,
    "n_human_eval": 1000,
-   "ai_flagged_tpr": 0.439,
-   "human_flagged_fpr": 0.092,
-   "auc": 0.6745845,
-   "median_score_ai": 2.06,
+   "ai_flagged_tpr": 0.434,
+   "human_flagged_fpr": 0.102,
+   "auc": 0.6713635,
+   "median_score_ai": 2.0,
    "median_score_human": 0.0,
    "top_rules_ai": [
     [
      "zh.mined-strong",
-     428
+     426
     ],
     [
      "zh.mined",
-     320
+     316
     ],
     [
      "generic.sentence-uniformity",
      135
-    ],
-    [
-     "zh.stock-connector",
-     62
     ],
     [
      "generic.connector-stacking",
@@ -623,12 +619,16 @@
     [
      "zh.translationese",
      10
+    ],
+    [
+     "zh.contrast-framing",
+     9
     ]
    ],
    "top_rules_human": [
     [
      "zh.mined",
-     365
+     361
     ],
     [
      "zh.mined-strong",
@@ -656,7 +656,7 @@
     ],
     [
      "zh.stock-connector",
-     4
+     3
     ]
    ]
   },
@@ -669,7 +669,7 @@
    "n_human_calibration": 353,
    "n_human_eval": 354,
    "ai_flagged_tpr": NaN,
-   "human_flagged_fpr": 0.022598870056497175,
+   "human_flagged_fpr": 0.03389830508474576,
    "auc": NaN,
    "median_score_ai": null,
    "median_score_human": 0.0,
@@ -684,12 +684,20 @@
      8
     ],
     [
+     "en.mined-recent",
+     6
+    ],
+    [
      "en.excess-vocabulary",
      5
     ],
     [
      "generic.sentence-uniformity",
      4
+    ],
+    [
+     "en.mined-recent-strong",
+     2
     ],
     [
      "en.spelling-consistency",
@@ -886,7 +894,7 @@
    "category": "prose_wikipedia_zh",
    "content_type": "prose",
    "lang": "zh",
-   "threshold": 2.88,
+   "threshold": 2.73,
    "n_ai": 0,
    "n_human_calibration": 196,
    "n_human_eval": 197,
@@ -915,10 +923,6 @@
     ],
     [
      "generic.em-dash-density",
-     1
-    ],
-    [
-     "zh.stock-connector",
      1
     ],
     [

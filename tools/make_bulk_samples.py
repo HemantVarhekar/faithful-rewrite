@@ -401,6 +401,7 @@ def build_text(n: int) -> None:
         random.Random(7).shuffle(ai)
         write_category(f"ai-prose-{lang}-hc3", [{"text": t + "\n", "lang": lang, "expected": "rewrite",
                                                  "source": "hc3-chatgpt"} for t in ai[:n]], ".txt")
+    build_coling(n)
     # Templated machine-style prose
     for lang in ("en-US", "en-GB", "hi", "mr", "es", "fr", "pt", "zh", "ja"):
         items = []
@@ -416,6 +417,7 @@ def build_text(n: int) -> None:
                                 "source": "generated"} for c in gen.gen_code_ai(n, seed=31)], ".py")
     write_category("code-human", [{"text": c, "lang": "und", "expected": "keep", "source": "python-stdlib"}
                                   for c in gen.stdlib_chunks(n, seed=32)], ".py")
+    build_code_other(n)
     # Plans
     plans = gen.gen_plans(2 * n, seed=33)
     write_category("plan-ai", [{"text": p["text"], "lang": "en", "expected": "rewrite", "source": "generated"}
@@ -437,6 +439,41 @@ def build_text(n: int) -> None:
             meta = {k: v for k, v in c.items() if k not in ("original", "rewrite")}
             items.append({"text": body + "\n", **meta})
         write_category(label, items, ".json")
+
+
+# COLING 2025 slice -> bulk category. Model names are kept so the report can show a rate per model.
+COLING_CATS = {
+    "en-gpt4o": ("ai-prose-en-coling-gpt4o", "rewrite"),
+    "en-llama3-70b": ("ai-prose-en-coling-llama3", "rewrite"),
+    "en-gemma2-9b": ("ai-prose-en-coling-gemma2", "rewrite"),
+    "zh-ai": ("ai-prose-zh-coling-gpt3", "rewrite"),
+    "en-human": ("human-prose-en-coling", "keep"),
+    "zh-human": ("human-prose-zh-coling", "keep"),
+}
+
+
+def build_coling(n: int) -> None:
+    for slice_name, (cat, expected) in COLING_CATS.items():
+        rows = gen.coling(slice_name)
+        if not rows:
+            print(f"{cat:28s} skipped (run tools/fetch_data.py coling)")
+            continue
+        random.Random(f"bulk-{slice_name}").shuffle(rows)
+        write_category(cat, [{"text": r["text"] + "\n", "lang": r["lang"], "expected": expected,
+                              "source": f"coling2025-{r['source']}-{r['sub_source']}", "model": r["model"]}
+                             for r in rows[:n]], ".txt")
+
+
+def build_code_other(n: int) -> None:
+    """Java and JavaScript: AI-style generated code against human library code (JDK, hand-written npm)."""
+    write_category("code-ai-java", [{"text": c["text"], "lang": "und", "expected": "rewrite", "tells": c["tells"],
+                                     "source": "generated"} for c in gen.gen_code_ai_java(n)], ".java")
+    write_category("code-human-java", [{"text": c, "lang": "und", "expected": "keep", "source": "jdk-src"}
+                                       for c in gen.java_chunks(n)], ".java")
+    write_category("code-ai-js", [{"text": c["text"], "lang": "und", "expected": "rewrite", "tells": c["tells"],
+                                   "source": "generated"} for c in gen.gen_code_ai_js(n)], ".js")
+    write_category("code-human-js", [{"text": c, "lang": "und", "expected": "keep", "source": "npm-local"}
+                                     for c in gen.js_chunks(n)], ".js")
 
 
 def build_pdfs(n: int) -> None:
@@ -509,8 +546,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000)
     ap.add_argument("--text", action="store_true", help="skip PDFs and images")
+    ap.add_argument("--code-only", action="store_true", help="only the Java and JavaScript code sets")
+    ap.add_argument("--coling-only", action="store_true", help="only the COLING 2025 real-model sets")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.coling_only:
+        build_coling(args.n)
+        return 0
+    if args.code_only:
+        build_code_other(args.n)
+        return 0
     build_text(args.n)
     if not args.text:
         build_pdfs(args.n)

@@ -38,16 +38,19 @@ def main(path: str) -> int:
     data = json.load(open(path, encoding="utf-8"))
     by = {r["category"]: r for r in data["results"]}
     failed, checked = [], 0
+    # A missing metric fails too: if a dataset download breaks in CI, its gates must not pass unchecked.
     for (cat, key), floor in FLOORS.items():
-        if cat in by and key in by[cat]:
-            checked += 1
-            if not by[cat][key] >= floor:
-                failed.append(f"{cat}.{key} = {by[cat][key]:.3f} < {floor}")
+        checked += 1
+        if cat not in by or key not in by[cat]:
+            failed.append(f"{cat}.{key} missing from {path}")
+        elif not by[cat][key] >= floor:
+            failed.append(f"{cat}.{key} = {by[cat][key]:.3f} < {floor}")
     for (cat, key), ceil in CEILINGS.items():
-        if cat in by and key in by[cat]:
-            checked += 1
-            if not by[cat][key] <= ceil:
-                failed.append(f"{cat}.{key} = {by[cat][key]:.3f} > {ceil}")
+        checked += 1
+        if cat not in by or key not in by[cat]:
+            failed.append(f"{cat}.{key} missing from {path}")
+        elif not by[cat][key] <= ceil:
+            failed.append(f"{cat}.{key} = {by[cat][key]:.3f} > {ceil}")
     for f in failed:
         print("GATE FAILED:", f)
     print(f"{checked} gates checked, {len(failed)} failed")

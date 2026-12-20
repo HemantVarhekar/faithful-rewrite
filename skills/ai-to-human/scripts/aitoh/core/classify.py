@@ -20,7 +20,9 @@ _CODE_LINE = re.compile(
     r"|[;{]\s*$|^\s*\w+(\.\w+)*\s*=\s*[^=]|\w+\(.*\)\s*;?\s*$", re.IGNORECASE)
 _SIGNATURE = re.compile(
     r"^\s*(?:async\s+)?def\s+\w+\s*\(.*\)\s*(?:->.*)?:\s*$|^\s*class\s+\w+(?:\(.*\))?\s*:\s*$|"
-    r"^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\s*\(|^\s*(?:public|private|protected)\s+[\w<>\[\]]+\s+\w+\s*\(|"
+    r"^\s*(?:export\s+)?(?:async\s+)?function\s+\w+\s*\(|"
+    r"^\s*(?:(?:public|private|protected|static|final|abstract|synchronized|default)\s+)+(?:<[^>]+>\s+)?"
+    r"[\w<>\[\],.?]+\s+\w+\s*\(|"
     r"^\s*fn\s+\w+\s*\(|^\s*func\s+\w+\s*\(|^#include\s*<", re.MULTILINE)
 _PLAN_WORDS = re.compile(
     r"\b(phase|milestone|timeline|roadmap|sprint|deliverable|owner|deadline|week \d|q[1-4]\b|kick-?off|"
@@ -56,6 +58,21 @@ def _deck_shape(lines: List[str], list_lines: int) -> bool:
     return max(per_section) <= 7 and sum(len(b) for b in bullets) / max(1, len(bullets)) <= 90
 
 
+def _block_comment_lines(lines: List[str]) -> int:
+    """Lines inside /* ... */ blocks. Only C-family code has them; without this, a Java method under a long Javadoc
+    read as prose (36% of 1,000 JDK methods). Counted only from a real "/*" opener, so "* item" bullets stay prose."""
+    n, inside = 0, False
+    for ln in lines:
+        st = ln.strip()
+        if inside:
+            n += 1
+            inside = "*/" not in st
+        elif st.startswith("/*"):
+            n += 1
+            inside = "*/" not in st[2:]
+    return n
+
+
 def classify_text(text: str, ext: Optional[str] = None) -> str:
     """Return prose | code | plan | slides for one block of text."""
     ext = (ext or "").lower()
@@ -66,7 +83,7 @@ def classify_text(text: str, ext: Optional[str] = None) -> str:
     lines = [ln for ln in text.split("\n") if ln.strip()]
     if not lines:
         return "prose"
-    code_hits = sum(1 for ln in lines if _CODE_LINE.search(ln))
+    code_hits = sum(1 for ln in lines if _CODE_LINE.search(ln)) + _block_comment_lines(lines)
     if len(lines) >= 3 and code_hits / len(lines) >= 0.5:
         return "code"
     # Strong signature (def/class/function header) + a fair share of code lines: docstrings and

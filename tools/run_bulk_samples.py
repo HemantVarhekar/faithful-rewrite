@@ -68,16 +68,19 @@ def run_text(cat: str, rows: List[dict], workers: int) -> dict:
     out["type_correct_pct"] = pct(sum(r["type"] == want_type for r in res), n)
     langs = [r.get("lang") for r in rows]
     if all(lg and lg != "und" for lg in langs):
-        if cat.startswith("ai-prose-en-") and not cat.endswith("hc3"):
-            ok = sum(r["lang"] == lg for r, lg in zip(res, langs))  # strict: en-US vs en-GB
-        else:
-            ok = sum(r["lang"].split("-")[0] == lg.split("-")[0] for r, lg in zip(res, langs))
+        # Strict (en-US vs en-GB) only where the sample states a variant; HC3 and COLING just say "en".
+        ok = sum(r["lang"] == lg if "-" in lg else r["lang"].split("-")[0] == lg for r, lg in zip(res, langs))
         out["language_correct_pct"] = pct(ok, n)
     rule_counts: Dict[str, int] = {}
     for r in res:
         for rule in r["rules"]:
             rule_counts[rule] = rule_counts.get(rule, 0) + 1
     out["top_rules"] = sorted(rule_counts.items(), key=lambda kv: -kv[1])[:5]
+    models = sorted({r.get("model") for r in rows if r.get("model")})
+    if len(models) > 1:
+        flag = [r["flagged"] if expected == "rewrite" else not r["flagged"] for r in res]
+        out["by_model_pct"] = {m: pct(sum(f for f, row in zip(flag, rows) if row.get("model") == m),
+                                      sum(row.get("model") == m for row in rows)) for m in models}
     return out
 
 
@@ -232,7 +235,9 @@ def render_md(results: List[dict], seconds: float) -> str:
              f"({sum(r['n'] for r in results):,} files, {seconds / 60:.1f} min). "
              "Rebuild the set with `python tools/make_bulk_samples.py`; rerun with "
              "`python tools/run_bulk_samples.py --images`.", "",
-             "Read this with the sources in mind: `*-hc3` are real ChatGPT answers, `human-prose-*` are real human "
+             "Read this with the sources in mind: `*-hc3` are real ChatGPT answers (early 2023), `*-coling-*` are "
+             "real model output and matching human text from the COLING 2025 MGT set (GPT-4o, Llama-3-70B, "
+             "Gemma-2-9B in English; GPT-3 and GPT-3.5 in Chinese), `human-prose-*` are real human "
              "text (Wikipedia, Tatoeba, HC3 human answers). Every other `ai-*`, plan, slide and code sample is "
              "generated from templates that share vocabulary with the rule packs, so those rates check that the "
              "pipeline works end to end; they are not real-world accuracy.", "",
@@ -248,6 +253,8 @@ def render_md(results: List[dict], seconds: float) -> str:
             notes.append(f"extracted text flagged {r['flagged_pct']}%")
         if r.get("by_lang_pct"):
             notes.append("by language: " + ", ".join(f"{k} {v}%" for k, v in r["by_lang_pct"].items()))
+        if r.get("by_model_pct"):
+            notes.append("by model: " + ", ".join(f"{k} {v}%" for k, v in r["by_model_pct"].items()))
         if r.get("by_kind"):
             notes.append("by trap: " + ", ".join(f"{k} {v}%" for k, v in r["by_kind"].items()))
         lines.append(f"| {r['category']} | {r['n']} | {r['metric']} | **{r['score_pct']}%** | "
