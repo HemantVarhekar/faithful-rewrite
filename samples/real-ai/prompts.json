@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "note": "10 everyday writing tasks x 2 topics per language. Paste each prompt into a fresh chat, unchanged, and save the answer as data/real-ai/<tool>/<lang>/<nn>.txt.",
+ "languages": {
+  "en": {
+   "topics": ["remote work", "saving money as a student"],
+   "tasks": [
+    "Write a short blog post (about 200 words) about {t}.",
+    "Write an email to my team announcing changes related to {t}.",
+    "Write a LinkedIn post about {t}.",
+    "Explain {t} to a beginner in two paragraphs.",
+    "Write the introduction for a report on {t}.",
+    "Write a product description for an app that helps with {t}.",
+    "Write a short speech for a team meeting about {t}.",
+    "Write one paragraph for a school essay on {t}.",
+    "Summarise the pros and cons of {t}.",
+    "Write a newsletter section about {t}."
+   ]
+  },
+  "es": {
+   "topics": ["el trabajo remoto", "el ahorro personal"],
+   "tasks": [
+    "Escribe una entrada de blog breve (unas 200 palabras) sobre {t}.",
+    "Escribe un correo a mi equipo para anunciar novedades sobre {t}.",
+    "Escribe una publicación de LinkedIn sobre {t}.",
+    "Explica {t} a un principiante en dos párrafos.",
+    "Escribe la introducción de un informe sobre {t}.",
+    "Escribe la descripción de una app pensada para {t}.",
+    "Escribe un discurso corto para una reunión de equipo sobre {t}.",
+    "Escribe un párrafo para una redacción escolar sobre {t}.",
+    "Resume las ventajas y desventajas. Tema: {t}.",
+    "Escribe una sección de boletín informativo sobre {t}."
+   ]
+  },
+  "fr": {
+   "topics": ["le télétravail", "l'énergie renouvelable"],
+   "tasks": [
+    "Rédige un court article de blog (environ 200 mots) sur {t}.",
+    "Rédige un e-mail à mon équipe pour annoncer du nouveau sur {t}.",
+    "Rédige un post LinkedIn sur {t}.",
+    "Explique {t} à un débutant en deux paragraphes.",
+    "Rédige l'introduction d'un rapport sur {t}.",
+    "Rédige la description d'une application consacrée à {t}.",
+    "Rédige un court discours pour une réunion d'équipe sur {t}.",
+    "Rédige un paragraphe de rédaction scolaire sur {t}.",
+    "Résume les avantages et les inconvénients. Thème : {t}.",
+    "Rédige une rubrique de newsletter sur {t}."
+   ]
+  },
+  "pt": {
+   "topics": ["a educação online", "a mobilidade urbana"],
+   "tasks": [
+    "Escreva um post curto de blog (cerca de 200 palavras) sobre {t}.",
+    "Escreva um e-mail para minha equipe com novidades sobre {t}.",
+    "Escreva um post para o LinkedIn sobre {t}.",
+    "Explique {t} para um iniciante em dois parágrafos.",
+    "Escreva a introdução de um relatório sobre {t}.",
+    "Escreva a descrição de um aplicativo voltado para {t}.",
+    "Escreva um discurso curto para uma reunião de equipe sobre {t}.",
+    "Escreva um parágrafo de redação escolar sobre {t}.",
+    "Resuma os prós e os contras. Tema: {t}.",
+    "Escreva uma seção de newsletter sobre {t}."
+   ]
+  },
+  "hi": {
+   "topics": ["डिजिटल भुगतान", "स्वस्थ जीवनशैली"],
+   "tasks": [
+    "{t} पर लगभग 200 शब्दों का एक छोटा ब्लॉग पोस्ट लिखिए।",
+    "मेरी टीम को {t} से जुड़े बदलावों के बारे में बताने वाला एक ईमेल लिखिए।",
+    "{t} पर एक लिंक्डइन पोस्ट लिखिए।",
+    "{t} को किसी नए व्यक्ति को दो अनुच्छेदों में समझाइए।",
+    "{t} पर एक रिपोर्ट की भूमिका लिखिए।",
+    "{t} में मदद करने वाले एक ऐप का उत्पाद विवरण लिखिए।",
+    "टीम मीटिंग के लिए {t} पर एक छोटा भाषण लिखिए।",
+    "{t} पर स्कूल निबंध का एक अनुच्छेद लिखिए।",
+    "{t} के फ़ायदे और नुकसान संक्षेप में बताइए।",
+    "{t} पर एक न्यूज़लेटर का हिस्सा लिखिए।"
+   ]
+  },
+  "mr": {
+   "topics": ["शेती तंत्रज्ञान", "पाणी बचत"],
+   "tasks": [
+    "{t} या विषयावर सुमारे 200 शब्दांचा एक छोटा ब्लॉग लेख लिहा.",
+    "माझ्या टीमला {t} बद्दलच्या बदलांची माहिती देणारा एक ईमेल लिहा.",
+    "{t} या विषयावर एक लिंक्डइन पोस्ट लिहा.",
+    "{t} हा विषय नवशिक्याला दोन परिच्छेदांत समजावून सांगा.",
+    "{t} या विषयावरील अहवालाची प्रस्तावना लिहा.",
+    "{t} साठी मदत करणाऱ्या ॲपचे उत्पादन वर्णन लिहा.",
+    "टीम मीटिंगसाठी {t} या विषयावर एक छोटे भाषण लिहा.",
+    "{t} या विषयावर शालेय निबंधाचा एक परिच्छेद लिहा.",
+    "{t} चे फायदे आणि तोटे थोडक्यात सांगा.",
+    "{t} या विषयावर न्यूजलेटरचा एक भाग लिहा."
+   ]
+  },
+  "zh": {
+   "topics": ["人工智能在教育中的应用", "城市垃圾分类"],
+   "tasks": [
+    "写一篇关于{t}的短博客文章（200字左右）。",
+    "给我的团队写一封邮件，说明{t}方面的最新安排。",
+    "写一条关于{t}的领英帖子。",
+    "用两段话向初学者解释{t}。",
+    "为一份关于{t}的报告写引言。",
+    "为一款与{t}有关的应用写产品介绍。",
+    "为团队会议写一段关于{t}的简短讲话。",
+    "写一段关于{t}的学校作文。",
+    "简要总结{t}的利与弊。",
+    "为通讯写一个关于{t}的栏目。"
+   ]
+  },
+  "ja": {
+   "topics": ["リモートワーク", "健康的な食生活"],
+   "tasks": [
+    "{t}について、200字程度の短いブログ記事を書いてください。",
+    "{t}に関するお知らせを、チーム宛てのメールとして書いてください。",
+    "{t}についてのLinkedIn投稿を書いてください。",
+    "{t}を初心者向けに2段落で説明してください。",
+    "{t}に関する報告書の導入部分を書いてください。",
+    "{t}をサポートするアプリの製品説明を書いてください。",
+    "チーム会議で話す、{t}についての短いスピーチを書いてください。",
+    "{t}をテーマにした学校の作文を1段落書いてください。",
+    "{t}のメリットとデメリットを簡潔にまとめてください。",
+    "ニュースレターの、{t}に関するコーナーを書いてください。"
+   ]
+  }
+ }
+}

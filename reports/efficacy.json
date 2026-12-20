@@ -1,7 +1,7 @@
 {
- "generated_by": "python tools/eval.py --n 10000",
+ "generated_by": "python tools/eval.py --workers 6",
  "n_per_category": 10000,
- "seconds": 1316.5,
+ "seconds": 1135.5,
  "results": [
   {
    "category": "script_detection",
@@ -504,10 +504,10 @@
    "n_ai": 10000,
    "n_human_calibration": 10000,
    "n_human_eval": 10000,
-   "ai_flagged_tpr": 0.6078,
-   "human_flagged_fpr": 0.0619,
-   "auc": 0.808670755,
-   "median_score_ai": 1.55,
+   "ai_flagged_tpr": 0.6317,
+   "human_flagged_fpr": 0.0681,
+   "auc": 0.81757936,
+   "median_score_ai": 1.69,
    "median_score_human": 0.0,
    "top_rules_ai": [
     [
@@ -535,12 +535,12 @@
      758
     ],
     [
-     "en.chatbot-artifact",
-     388
+     "en.mined-recent-strong",
+     497
     ],
     [
-     "en.excess-vocabulary",
-     206
+     "en.mined-recent",
+     406
     ]
    ],
    "top_rules_human": [
@@ -669,7 +669,7 @@
    "n_human_calibration": 353,
    "n_human_eval": 354,
    "ai_flagged_tpr": NaN,
-   "human_flagged_fpr": 0.022598870056497175,
+   "human_flagged_fpr": 0.03389830508474576,
    "auc": NaN,
    "median_score_ai": null,
    "median_score_human": 0.0,
@@ -684,12 +684,20 @@
      8
     ],
     [
+     "en.mined-recent",
+     6
+    ],
+    [
      "en.excess-vocabulary",
      5
     ],
     [
      "generic.sentence-uniformity",
      4
+    ],
+    [
+     "en.mined-recent-strong",
+     2
     ],
     [
      "en.spelling-consistency",

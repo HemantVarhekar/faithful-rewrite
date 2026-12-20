@@ -4,24 +4,24 @@
  "cpus": 4,
  "results": {
   "analyze_short_en": {
-   "seconds": 0.55,
-   "peak_mb": 19.7
+   "seconds": 0.625,
+   "peak_mb": 20.9
   },
   "analyze_short_hi": {
-   "seconds": 0.396,
-   "peak_mb": 19.4
+   "seconds": 0.594,
+   "peak_mb": 20.1
   },
   "analyze_10_pages": {
-   "seconds": 0.645,
-   "peak_mb": 21.9
+   "seconds": 0.918,
+   "peak_mb": 23.1
   },
   "verify_short": {
-   "seconds": 0.359,
-   "peak_mb": 18.2
+   "seconds": 0.454,
+   "peak_mb": 19.0
   },
   "verify_10_pages": {
-   "seconds": 0.588,
-   "peak_mb": 18.4
+   "seconds": 0.698,
+   "peak_mb": 19.1
   }
  }
 }

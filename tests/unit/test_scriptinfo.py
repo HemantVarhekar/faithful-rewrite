@@ -77,6 +77,7 @@ def test_split_examples(text, lang, n):
     assert len(split_sentences(text, lang)) == n
 
 
+@pytest.mark.skipif(not has_raw("tatoeba"), reason="run tools/fetch_data.py tatoeba")
 def test_english_variant_generated():
     cases = gen.gen_en_variant(2000)
     ok = sum(english_variant(c["text"])[0] == c["expected"] for c in cases)

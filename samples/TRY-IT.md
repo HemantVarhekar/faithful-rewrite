@@ -7,6 +7,7 @@ come back clean. The texts are made up; no real people or companies.
 |---|---|
 | `text/` | AI-sounding prose in en (blog, email), hi, mr, es, fr, pt, zh, ja, plus one human-written control |
 | `code/report_utils.py` | Python with typical AI tells: an attribution comment, "Step 1" comments, a swallowed exception, emoji output |
+| `code/ReportService.java`, `code/report-utils.js` | The same tells in Java and JavaScript, plus "This method is used to…" Javadoc/JSDoc and generic names (`processData`, `handleData`) |
 | `plan/launch-plan.md` | A generic project plan: no owners, stock risks, equal-length phases, an "X%" metric |
 | `slides/q3-review-outline.md` | A slide outline with topic-label headlines and filler bullets |
 | `meaning/` | One original and two rewrites. One keeps the facts; one quietly breaks six of them |
@@ -21,6 +22,7 @@ Add the plugin once in the Code tab: `/plugin marketplace add D:\FrameWorkCode\A
 - "Make `samples/text/en-blog.txt` sound like a person wrote it. Keep every fact."
 - "हिंदी वाला लेख `samples/text/hi-article.txt` इंसानी लहजे में दोबारा लिखो।"
 - "Clean up the comments in `samples/code/report_utils.py`. Don't change what the code does."
+- "Clean up the comments in `samples/code/ReportService.java`." (or `report-utils.js`)
 - "Tighten `samples/plan/launch-plan.md`."
   It should ask you for owners and a real metric instead of inventing them.
 - "Rewrite `samples/pdf/en-policy-memo.pdf` so it reads naturally and give me a new PDF."
@@ -149,6 +151,8 @@ python -I skills\ai-to-human\scripts\aitoh.py doctor --files
 | text/zh-report.txt | 18.9 | 2.88 | rewrite | 9 |
 | text/ja-memo.txt | 8.9 | 1.0 | rewrite | 4 |
 | code/report_utils.py | 18.2 | 1.0 | rewrite | 14 (all 6 code tells) |
+| code/ReportService.java | 17.65 | 1.0 | rewrite | 14 (8 rules, incl. Javadoc boilerplate, `e.printStackTrace()`, `processData`) |
+| code/report-utils.js | 21.53 | 1.0 | rewrite | 16 (8 rules, incl. JSDoc boilerplate, `catch {}`, `.catch(() => {})`, `handleData`) |
 | plan/launch-plan.md | 6.9 | 1.0 | rewrite | 9 (no owners, "X%" target, equal 4-week phases, stock risks, generic actions) |
 | slides/q3-review-outline.md | 6.4 | 3.0 | rewrite | 5 |
 

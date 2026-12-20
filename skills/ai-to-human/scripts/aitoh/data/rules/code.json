@@ -81,7 +81,7 @@
    ],
    "severity": "medium",
    "patterns": [
-    "(?:print|console\\.log|log(?:ger)?\\.(?:info|debug|warning|error)|echo)\\s*\\(?[^\\n]*[\\u2705\\u274C\\u26A0\\U0001F680\\U0001F389\\U0001F4CA\\U0001F527\\U0001F50D\\U0001F4A1]"
+    "(?:print|console\\.(?:log|info|warn|error|debug)|log(?:ger)?\\.(?:info|debug|warn(?:ing)?|error)|echo)\\s*\\(?[^\\n]*[\\u2705\\u274C\\u26A0\\U0001F680\\U0001F389\\U0001F4CA\\U0001F527\\U0001F50D\\U0001F4A1]"
    ],
    "fix_hint": "Remove decorative emoji from log and print messages.",
    "source": "unsourced-heuristic",
@@ -98,9 +98,10 @@
    ],
    "severity": "low",
    "patterns": [
-    "(?:\"\"\"|''')\\s*(?:this (?:function|method|class) (?:is used to|will|is responsible for|serves to)|a (?:simple|helper) function (?:to|that))"
+    "(?:\"\"\"|''')\\s*(?:this (?:function|method|class) (?:is used to|will|is responsible for|serves to)|a (?:simple|helper) function (?:to|that))",
+    "(?:/\\*\\*|^\\s*\\*)\\s*(?:this (?:function|method|class) (?:is used to|will|is responsible for|serves to)|a (?:simple|helper) (?:function|method) (?:to|that))"
    ],
-   "fix_hint": "Start the docstring with what it returns or does, in the imperative; drop 'This function…'.",
+   "fix_hint": "Start the docstring or Javadoc/JSDoc with what it returns or does; drop 'This function/method…'.",
    "source": "unsourced-heuristic",
    "flag_only": false
   },
@@ -117,7 +118,10 @@
    "flag_only": true,
    "patterns": [
     "except(?:\\s+Exception)?(?:\\s+as\\s+\\w+)?\\s*:\\s*(?:\\n\\s*)?pass\\b",
-    "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}"
+    "catch\\s*\\((?![^)]*\\b(?:ignored?|expected|_)\\s*\\))[^)]*\\)\\s*\\{\\s*\\}",
+    "catch\\s*\\{\\s*\\}",
+    "\\.catch\\(\\s*\\(\\s*\\w*\\s*\\)\\s*=>\\s*\\{\\s*\\}\\s*\\)",
+    "catch\\s*\\([^)]*\\)\\s*\\{\\s*\\w+\\.printStackTrace\\(\\)\\s*;\\s*\\}"
    ],
    "fix_hint": "FLAG ONLY - changing this changes behaviour. Ask the user whether the error should be handled or logged.",
    "source": "unsourced-heuristic (over-defensive code)"
@@ -134,7 +138,9 @@
    "severity": "low",
    "flag_only": true,
    "patterns": [
-    "\\b(?:def|function|func|fn)\\s+(?:process_data|handle_data|do_something|my_function|helper_function|helper|perform_operation|execute_task)\\b"
+    "\\b(?:def|function|func|fn)\\s+(?:process_?data|handle_?data|do_?something|my_?function|helper_?function|helper|perform_?operation|execute_?task)\\b",
+    "\\b(?:public|private|protected|static)\\s+(?:[\\w<>\\[\\],?]+\\s+)+(?:process_?data|handle_?data|do_?something|my_?function|helper_?function|helper|perform_?operation|execute_?task)\\s*\\(",
+    "\\b(?:const|let|var)\\s+(?:process_?data|handle_?data|do_?something|my_?function|helper_?function|helper|perform_?operation|execute_?task)\\s*=\\s*(?:async\\s+)?(?:function\\b|\\()"
    ],
    "fix_hint": "FLAG ONLY - suggest a specific name; rename only with consent.",
    "source": "unsourced-heuristic"

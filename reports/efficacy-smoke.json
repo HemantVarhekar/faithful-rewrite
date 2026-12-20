@@ -1,7 +1,7 @@
 {
  "generated_by": "python tools/eval.py --n 1000",
  "n_per_category": 1000,
- "seconds": 133.9,
+ "seconds": 166.3,
  "results": [
   {
    "category": "script_detection",
@@ -504,10 +504,10 @@
    "n_ai": 1000,
    "n_human_calibration": 1000,
    "n_human_eval": 1000,
-   "ai_flagged_tpr": 0.69,
-   "human_flagged_fpr": 0.057,
-   "auc": 0.8550555,
-   "median_score_ai": 2.1799999999999997,
+   "ai_flagged_tpr": 0.694,
+   "human_flagged_fpr": 0.062,
+   "auc": 0.854665,
+   "median_score_ai": 2.22,
    "median_score_human": 0.0,
    "top_rules_ai": [
     [
@@ -539,8 +539,8 @@
      37
     ],
     [
-     "generic.connector-stacking",
-     13
+     "en.mined-recent",
+     19
     ]
    ],
    "top_rules_human": [
@@ -557,6 +557,10 @@
      14
     ],
     [
+     "en.mined-recent-strong",
+     10
+    ],
+    [
      "generic.sentence-uniformity",
      10
     ],
@@ -571,10 +575,6 @@
     [
      "en.mined",
      6
-    ],
-    [
-     "en.marketing-cta",
-     4
     ]
    ]
   },
@@ -669,7 +669,7 @@
    "n_human_calibration": 353,
    "n_human_eval": 354,
    "ai_flagged_tpr": NaN,
-   "human_flagged_fpr": 0.022598870056497175,
+   "human_flagged_fpr": 0.03389830508474576,
    "auc": NaN,
    "median_score_ai": null,
    "median_score_human": 0.0,
@@ -684,12 +684,20 @@
      8
     ],
     [
+     "en.mined-recent",
+     6
+    ],
+    [
      "en.excess-vocabulary",
      5
     ],
     [
      "generic.sentence-uniformity",
      4
+    ],
+    [
+     "en.mined-recent-strong",
+     2
     ],
     [
      "en.spelling-consistency",
