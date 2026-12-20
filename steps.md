@@ -215,3 +215,19 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
 - Not kept: a Chinese list mined the same way (fragments like 果您 from 如果您 hit human text, and the models are
   GPT-3-era); rules for markdown headings (the human texts were scraped as plain text, so the gap is an
   artefact) and for "in this article" (as common in human WikiHow text).
+
+### 2026-12-20: outside check with Fast-DetectGPT
+
+- `tools/fast_detectgpt.py` implements Fast-DetectGPT's analytic sampling discrepancy (Bao et al., ICLR 2024) with
+  EleutherAI/gpt-neo-1.3B on CPU, first 256 tokens per text; about 10-17 s per text on this laptop. The 2.7B model
+  from the paper would have taken more than 5 hours here.
+- 24 drafts (first ~170 words of COLING dev texts, 8 each from GPT-4o, Llama-3-70B, Gemma-2-9B, all flagged by the
+  analyzer) were rewritten by Claude following the skill. After two repair loops: 0 still flagged by the analyzer;
+  meaning check 18 PASS, 4 REVIEW, 2 FAIL (a source typo and removed "not only ... but also" framing, left open).
+- Threshold at the 95th percentile of 120 human COLING texts. Judged human: drafts 12.5%, rewrites 70.8%, human
+  95.8%. Score fell on all 24 (mean 3.12 to 1.38). At a 10% threshold rewrites judged human drops to 41.7%. The 95%
+  target is not met. Fast-DetectGPT on 120 texts per model: 69.2-75.8% judged AI, AUC 0.875-0.943.
+- Results in `reports/fast-detectgpt.md`; pairs, checks and scores in `evals/fixtures/fast-detectgpt/`.
+- History rewritten before publishing: author is Hemant Varhekar with the GitHub no-reply address, and the Claude
+  co-author lines are gone. Local backup branches `backup/main-before-rewrite` and `backup/feature-before-rewrite`
+  keep the old history and are not pushed.
