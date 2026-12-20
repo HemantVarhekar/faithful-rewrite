@@ -16,8 +16,10 @@ come back clean. The texts are made up; no real people or companies.
 
 ## Way 1: ask Claude (the real experience)
 
-Add the plugin once in the Code tab: `/plugin marketplace add D:\FrameWorkCode\AIToHumanSkills`, then
-`/plugin install ai-to-human`. Then try prompts like these:
+Add the plugin once in Claude Code: `/plugin marketplace add HemantVarhekar/faithful-rewrite`, then
+`/plugin install ai-to-human@ai-to-human`. Clone the repo too
+(`git clone https://github.com/HemantVarhekar/faithful-rewrite`) so the sample files are on your machine, and
+open Claude Code in that folder. Then try prompts like these:
 
 - "Make `samples/text/en-blog.txt` sound like a person wrote it. Keep every fact."
 - "हिंदी वाला लेख `samples/text/hi-article.txt` इंसानी लहजे में दोबारा लिखो।"
@@ -35,7 +37,7 @@ What to check in each answer:
 
 ## Way 2: run the checker yourself
 
-Run these from `D:\FrameWorkCode\AIToHumanSkills` in PowerShell. Run this line first so Hindi, Chinese and
+Run these from the cloned `faithful-rewrite` folder in PowerShell. Run this line first so Hindi, Chinese and
 Japanese print correctly:
 
 ```powershell
