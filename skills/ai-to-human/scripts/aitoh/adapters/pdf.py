@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import difflib
 import html
+import os
 import re
 import shutil
 import unicodedata
@@ -207,6 +208,32 @@ def render_mupdf(doc_html: str, out_path: str) -> None:
     writer.close()
 
 
+def strip_metadata(path: str, title: str = "") -> None:
+    """Leave only the title in the PDF's metadata.
+
+    Chromium writes Creator "Chromium" and Producer "Skia/PDF", and MuPDF adds a "Written by MuPDF" header
+    comment. The user's rewritten PDF should not carry the names of the tools that built it. The comment is
+    blanked with spaces of the same length so the cross-reference offsets stay valid.
+    """
+    import pymupdf
+
+    doc = pymupdf.open(path)
+    doc.set_metadata({"title": title, "author": "", "subject": "", "keywords": "", "creator": "", "producer": "",
+                      "creationDate": "", "modDate": "", "trapped": ""})
+    doc.del_xml_metadata()
+    cat = doc.pdf_catalog()
+    if "Info" in doc.xref_get_keys(cat):  # PyMuPDF's own new files keep a second Info dict in the catalog
+        doc.xref_set_key(cat, "Info", "null")
+    tmp = path + ".tmp"
+    doc.save(tmp, garbage=3, deflate=True)
+    doc.close()
+    data = Path(tmp).read_bytes()
+    data = re.sub(rb"%[ ]?Written by MuPDF[^\r\n]*", lambda m: b"%" + b" " * (len(m.group(0)) - 1), data, count=1)
+    data = re.sub(rb"(/(?:Producer|Creator)\s*\()([^)]*)(\))", lambda m: m.group(1) + b" " * len(m.group(2)) + m.group(3), data)
+    Path(tmp).write_bytes(data)
+    os.replace(tmp, path)
+
+
 # --------------------------------------------------------------------------------------
 # Verification
 # --------------------------------------------------------------------------------------
@@ -262,6 +289,10 @@ def build(source_md: str, out_path: str, lang: Optional[str] = None, title: str 
         return {"status": "error", "engine": None, "notes": notes,
                 "fix": "pip install pymupdf playwright && python -m playwright install chromium"}
     result: Dict[str, Any] = {"engine": used, "path": out_path, "notes": notes}
+    try:
+        strip_metadata(out_path, title)
+    except Exception as e:  # noqa: BLE001 - a PDF with tool names in its metadata is still a usable PDF
+        notes.append(f"metadata not cleared: {type(e).__name__}: {e}")
     script = dominant_script(source_md)[0]
     if used == "mupdf" and script not in ("Latn", "Cyrl", "Grek", "Hani", "Jpan", "Kore"):
         notes.append("mupdf engine: complex-script text is drawn correctly but may not copy/paste correctly; "

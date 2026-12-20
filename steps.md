@@ -245,3 +245,12 @@ Every step answers: *"What does someone pasting their text, code or plan see, an
 - One of the 24 Fast-DetectGPT rewrites (Llama-3-70B, Venus essay) had added "for three reasons: distance, size and
   what its atmosphere can teach us", which the draft does not say. Removed; the meaning check now gives PASS (was
   REVIEW). Its Fast-DetectGPT score moved from 1.25 to 1.30, still under the 1.718 threshold, so the 70.8% stands.
+
+### 2026-12-20: no tool names in built files
+
+- PDFs the skill builds carried the tools' names: Creator "Chromium", Producer "Skia/PDF m159", and a
+  "Written by MuPDF" header comment. `adapters/pdf.py` now clears the metadata after rendering, leaving only the
+  title, and blanks any remaining Producer/Creator text with same-length spaces so the file stays valid. The two
+  sample PDFs were cleaned the same way. Scans of every tracked file found no compiled bytecode and no hidden
+  characters other than real text (Marathi and Devanagari joiners) and the no-break spaces the number check
+  handles on purpose. The PNG samples carry no metadata chunks.
